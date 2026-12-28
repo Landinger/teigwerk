@@ -1,0 +1,3873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teigwerk — Rezeptgenerator &amp; Bäcker-Tools</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #F4EFE7;
+      --border: #E8E0D5;
+      --border-strong: #D6C9B8;
+      --text: #2B221B;
+      --text-muted: #6B5D52;
+      --accent: #A45A28;
+      --accent-hover: #87461C;
+      --accent-soft: #F7ECE3;
+      --sage: #3F6B50;
+      --sage-soft: #EBF2EE;
+      --warn-text: #B45309;
+      --warn-bg: #FEF3C7;
+      --warn-border: #F59E0B;
+      --danger: #991B1B;
+      --danger-bg: #FEE2E2;
+      --shadow-sm: 0 1px 2px rgba(43, 34, 27, 0.05);
+      --shadow-md: 0 6px 18px rgba(43, 34, 27, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Navigation */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 0;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Main Container */
+    .app-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 2-Column Generator Layout */
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 980px) {
+      .gen-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      }
+      .sticky-col {
+        position: sticky;
+        top: 108px;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Forms & Inputs */
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(164, 90, 40, 0.14);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 520px) {
+      .row-3 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+
+    /* Chips / Segmented Controls */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .chip-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    /* Kontextabhängige Mehl-Mix-Vorlagen */
+    .mix-preset-wrap {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .mix-preset-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .chip-mix-custom {
+      padding-right: 6px;
+    }
+    .chip-del-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      line-height: 1;
+      margin-left: 2px;
+      color: var(--text-muted);
+      background: rgba(43, 34, 27, 0.07);
+      transition: background 0.14s, color 0.14s;
+    }
+    .chip-del-x:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .chip.active .chip-del-x {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .chip.active .chip-del-x:hover {
+      background: rgba(255, 255, 255, 0.38);
+    }
+    .chip-add-mix {
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+    .chip-add-mix:hover {
+      color: var(--accent);
+      border-style: solid;
+    }
+
+    .bakery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .bakery-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .bakery-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .bakery-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .bakery-btn strong { font-size: 0.88rem; }
+    .bakery-btn span { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* Checkboxes */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .sub-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sage {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    .btn-sage:hover { opacity: 0.92; }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: var(--surface);
+    }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Alerts & Badges */
+    .alert {
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.4;
+    }
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #FCD34D;
+    }
+    .alert-info {
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .alert-sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border: 1px solid #B7D4C2;
+    }
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FCA5A5;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border-color: #E7C9B0; }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); border-color: #B7D4C2; }
+
+    /* Flour Rows */
+    .flour-row {
+      display: grid;
+      grid-template-columns: 1fr 82px 32px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .sum-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+    }
+
+    /* Baker % Summary Strip */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bp-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .bp-tile .val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+    .bp-tile .lbl {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Output View Toggle */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .view-toggle button.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Recipe Output */
+    .recipe-title {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+    .recipe-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .ing-group {
+      margin-bottom: 10px;
+    }
+    .ing-group h4 {
+      margin: 0 0 4px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .ing-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+    .ing-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 2px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+    .ing-list li .amt {
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 22px;
+      margin-top: 12px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border-strong);
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .tl-dot {
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .tl-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .tl-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin: 1px 0 3px;
+    }
+    .tl-body {
+      font-size: 0.86rem;
+      color: var(--text);
+      margin: 0;
+    }
+    .tl-cue {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.77rem;
+      background: var(--sage-soft);
+      color: var(--sage);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Recipe Keeper Textarea */
+    .rk-textarea {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.48;
+      min-height: 360px;
+      background: #FCFAF7;
+      white-space: pre;
+    }
+
+    .action-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    /* Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .result-big {
+      font-size: 1.9rem;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    /* Checklist (7-Day Sourdough) */
+    .progress-wrap {
+      background: var(--surface-alt);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      background: var(--sage);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .day-card.done {
+      background: var(--sage-soft);
+      border-color: #B7D4C2;
+    }
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .day-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+
+    /* Tables */
+    .bp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .bp-table th, .bp-table td {
+      padding: 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .bp-table th {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Stars */
+    .stars {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .star-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+      color: #D6C9B8;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .star-btn.filled { color: #D97706; }
+
+    /* Favorites & Log Cards */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 34, 27, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.83rem; }
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Print Styles */
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+      .app-header,
+      #tab-sauerteig,
+      #tab-tools,
+      #tab-favoriten,
+      #tab-tagebuch,
+      .gen-config-col,
+      .view-toggle,
+      .action-grid,
+      .toast,
+      .modal-backdrop,
+      #view-rk {
+        display: none !important;
+      }
+      .tab-panel#tab-generator { display: block !important; }
+      .gen-grid { display: block !important; }
+      .sticky-col { position: static !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      #view-structured { display: block !important; }
+      .app-main { padding: 0 !important; max-width: 100% !important; }
+      .tl-item { page-break-inside: avoid; }
+    }
+  </style>
+  <link rel="apple-touch-icon" href="Gemini_Generated_Image_fd55122804f46767.png">
+<link rel="icon" type="image/png" href="Gemini_Generated_Image_fd55122804f46767.png">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3C6.5 3 2 7 2 11.5c0 2 .9 3.8 2.4 5V20a1 1 0 0 0 1 1h13.2a1 1 0 0 0 1-1v-3.5c1.5-1.2 2.4-3 2.4-5C22 7 17.5 3 12 3Z"/>
+            <path d="M8 9.5c1.2-.8 2.5-.8 3.5 0"/>
+            <path d="M13 10c1.1-.8 2.4-.8 3.5 0"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Teigwerk</h1>
+          <span class="brand-sub">Rezeptgenerator &amp; Bäcker-Tools</span>
+        </div>
+      </div>
+      <span class="header-badge">100 % Offline</span>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="Hauptnavigation">
+      <button class="tab-btn active" data-tab="generator" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        Rezeptgenerator
+      </button>
+      <button class="tab-btn" data-tab="sauerteig" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v5l-4 9a3 3 0 0 0 2.7 4.3h6.6a3 3 0 0 0 2.7-4.3l-4-9V3"/><path d="M8.5 14h7"/></svg>
+        Sauerteig-Lab
+      </button>
+      <button class="tab-btn" data-tab="tools" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+        Mini-Tools
+      </button>
+      <button class="tab-btn" data-tab="favoriten" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Favoriten &amp; Backup
+      </button>
+      <button class="tab-btn" data-tab="tagebuch" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Backtagebuch
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ==================== TAB 1: REZEPTGENERATOR ==================== -->
+  <section id="tab-generator" class="tab-panel active">
+    <div class="gen-grid">
+
+      <!-- Left: Configurator -->
+      <div class="gen-config-col">
+
+        <!-- 1. Gebäck & Variante -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">1</span> Gebäck &amp; Variante</h2>
+          </div>
+          <div class="bakery-grid" id="bakery-grid"></div>
+          <div id="variant-wrap">
+            <label class="field-label">Variante</label>
+            <div class="chip-grid" id="variant-chips"></div>
+          </div>
+        </div>
+
+        <!-- 2. Menge & Skalierung -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">2</span> Menge &amp; Skalierung</h2>
+            <span class="badge badge-accent" id="total-weight-badge">900 g Teig</span>
+          </div>
+          <div id="qty-brot" class="hidden">
+            <label class="field-label" for="inp-brot-weight">Ziel-Teiggewicht (g)</label>
+            <input type="number" id="inp-brot-weight" min="400" max="3000" step="50" value="900">
+          </div>
+          <div id="qty-pieces" class="row row-2 hidden">
+            <div>
+              <label class="field-label" for="inp-count">Anzahl Stücke</label>
+              <input type="number" id="inp-count" min="1" max="60" step="1" value="8">
+            </div>
+            <div>
+              <label class="field-label" for="inp-piece-weight">Stückgewicht (g)</label>
+              <input type="number" id="inp-piece-weight" min="30" max="1000" step="5" value="85">
+            </div>
+          </div>
+          <div id="qty-focaccia" class="hidden">
+            <div class="chip-grid" style="margin-bottom:8px;">
+              <button type="button" class="chip chip-sm" data-foc-preset="30x40">30×40 cm</button>
+              <button type="button" class="chip chip-sm" data-foc-preset="20x30">20×30 cm</button>
+              <button type="button" class="chip chip-sm" data-foc-preset="manual">Manuelles Gewicht</button>
+            </div>
+            <div id="foc-dims" class="row row-2">
+              <div>
+                <label class="field-label" for="inp-foc-w">Breite (cm)</label>
+                <input type="number" id="inp-foc-w" min="10" max="80" value="30">
+              </div>
+              <div>
+                <label class="field-label" for="inp-foc-l">Länge (cm)</label>
+                <input type="number" id="inp-foc-l" min="10" max="80" value="40">
+              </div>
+            </div>
+            <div id="foc-manual" class="hidden">
+              <label class="field-label" for="inp-foc-weight">Ziel-Teiggewicht (g)</label>
+              <input type="number" id="inp-foc-weight" min="300" max="3000" step="50" value="900">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Triebmittel & Vorteig -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">3</span> Triebmittel &amp; Vorteig</h2>
+          </div>
+          <div class="field">
+            <label class="field-label">Triebmittel</label>
+            <div class="chip-grid" id="leaven-chips">
+              <button type="button" class="chip chip-sm" data-leaven="fresh">Frische Hefe</button>
+              <button type="button" class="chip chip-sm" data-leaven="dry">Trockenhefe</button>
+              <button type="button" class="chip chip-sm" data-leaven="sd_wheat">Sauerteig (Weizen)</button>
+              <button type="button" class="chip chip-sm" data-leaven="sd_rye">Sauerteig (Roggen)</button>
+              <button type="button" class="chip chip-sm" data-leaven="combo">Kombi (ST + Hefe)</button>
+            </div>
+          </div>
+
+          <div id="sd-settings" class="sub-box hidden">
+            <div class="row row-3">
+              <div>
+                <label class="field-label" for="inp-sd-pct">Anstellgut (%)</label>
+                <input type="number" id="inp-sd-pct" min="10" max="30" step="1" value="20">
+              </div>
+              <div>
+                <label class="field-label" for="inp-sd-hyd">ST-Hydration (%)</label>
+                <input type="number" id="inp-sd-hyd" min="50" max="125" step="5" value="100">
+              </div>
+              <div>
+                <label class="field-label" for="inp-sd-ratio">Fütterung</label>
+                <select id="inp-sd-ratio">
+                  <option value="1:2:2">1:2:2</option>
+                  <option value="1:3:3">1:3:3</option>
+                  <option value="1:5:5" selected>1:5:5</option>
+                </select>
+              </div>
+            </div>
+            <div id="combo-yeast-wrap" class="field mt-2 hidden">
+              <label class="field-label" for="inp-combo-yeast">Zusatz-Frischhefe („Angstkrümel“ in % der Mehlmenge)</label>
+              <input type="number" id="inp-combo-yeast" min="0.1" max="0.8" step="0.05" value="0.2">
+            </div>
+          </div>
+
+          <div class="field mt-2">
+            <label class="field-label">Vorteig (optional)</label>
+            <div class="chip-grid" id="preferment-chips">
+              <button type="button" class="chip chip-sm" data-pref="none">Ohne Vorteig</button>
+              <button type="button" class="chip chip-sm" data-pref="poolish">Poolish (100 %)</button>
+              <button type="button" class="chip chip-sm" data-pref="biga">Biga (fest)</button>
+            </div>
+          </div>
+
+          <div id="pref-settings" class="sub-box hidden">
+            <div class="row row-2">
+              <div>
+                <label class="field-label" for="inp-pref-pct">Mehlanteil im Vorteig (%)</label>
+                <input type="number" id="inp-pref-pct" min="15" max="45" step="5" value="25">
+              </div>
+              <div id="pref-hyd-wrap">
+                <label class="field-label" for="inp-pref-hyd">Vorteig-Hydration (%)</label>
+                <input type="number" id="inp-pref-hyd" min="45" max="100" step="5" value="50">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Mehle & Mischregler -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">4</span> Mehle &amp; Mischregler</h2>
+          </div>
+          <div id="mix-preset-wrap" class="mix-preset-wrap">
+            <div class="mix-preset-label" id="mix-preset-label">Schnellvorlagen</div>
+            <div class="chip-grid" id="mix-preset-chips"></div>
+          </div>
+          <div id="flour-rows"></div>
+          <div class="flex-between">
+            <div class="chip-grid">
+              <button type="button" class="btn btn-sm" id="btn-add-flour">+ Mehl hinzufügen</button>
+              <button type="button" class="btn btn-sm" id="btn-balance-flour">Auto-Balance (100 %)</button>
+            </div>
+          </div>
+          <div class="sum-bar" id="flour-sum-bar">
+            <span>Summe Mehlanteile:</span>
+            <strong id="flour-sum-val">100 %</strong>
+          </div>
+          <div id="flour-hints" class="mt-2"></div>
+        </div>
+
+        <!-- 5. Erfahrungslevel & Effektive Hydration -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">5</span> Level &amp; Effektive Hydration</h2>
+            <span class="badge badge-sage" id="hydration-badge">67 %</span>
+          </div>
+          <div class="chip-grid" id="level-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip chip-sm" data-level="beginner">Anfänger</button>
+            <button type="button" class="chip chip-sm" data-level="standard">Standard</button>
+            <button type="button" class="chip chip-sm" data-level="advanced">Fortgeschritten</button>
+          </div>
+          <label class="field-label" for="inp-hydration">Effektive Gesamthydration inkl. Starter &amp; Vorteig (50–85 %)</label>
+          <input type="range" id="inp-hydration" min="50" max="85" step="1" value="67">
+          <div class="flex-between muted">
+            <span>50 % (fest)</span>
+            <strong id="hyd-readout" style="color:var(--text);">67 %</strong>
+            <span>85 % (sehr weich)</span>
+          </div>
+        </div>
+
+        <!-- 6. Salz & Optionale Extras -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">6</span> Salz &amp; Optionale Extras</h2>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inp-salt">Salz (% der Gesamtmehlmenge): <strong id="salt-readout">2,0 %</strong></label>
+            <input type="range" id="inp-salt" min="1.5" max="3.5" step="0.1" value="2.0">
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-koch"> Kochstück / Brühstück für Saaten &amp; Körner</label>
+          <div id="koch-settings" class="sub-box hidden">
+            <div class="row row-3">
+              <div>
+                <label class="field-label" for="inp-koch-type">Saatenart</label>
+                <select id="inp-koch-type">
+                  <option value="Körnermix">Körnermix</option>
+                  <option value="Sonnenblumenkerne">Sonnenblumenkerne</option>
+                  <option value="Kürbiskerne">Kürbiskerne</option>
+                  <option value="Leinsamen">Leinsamen</option>
+                  <option value="Sesam">Sesam</option>
+                  <option value="Haferflocken">Haferflocken</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="inp-koch-pct">Saaten (% Mehl)</label>
+                <input type="number" id="inp-koch-pct" min="5" max="20" step="1" value="10">
+              </div>
+              <div>
+                <label class="field-label" for="inp-koch-ratio">Quellwasser</label>
+                <select id="inp-koch-ratio">
+                  <option value="1">1:1</option>
+                  <option value="1.2">1:1,2</option>
+                  <option value="1.5" selected>1:1,5</option>
+                  <option value="2">1:2</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-fat"> Öl / Fett hinzufügen</label>
+          <div id="fat-settings" class="sub-box hidden">
+            <div class="row row-2">
+              <div>
+                <label class="field-label" for="inp-fat-type">Art</label>
+                <select id="inp-fat-type">
+                  <option value="Olivenöl">Olivenöl</option>
+                  <option value="Rapsöl">Rapsöl</option>
+                  <option value="Butter (weich)">Butter (weich)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="inp-fat-pct">Menge (% Mehl)</label>
+                <input type="number" id="inp-fat-pct" min="1" max="10" step="0.5" value="3">
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-sweet"> Zucker / Honig / Backmalz</label>
+          <div id="sweet-settings" class="sub-box hidden">
+            <div class="row row-2">
+              <div>
+                <label class="field-label" for="inp-sweet-type">Art</label>
+                <select id="inp-sweet-type">
+                  <option value="Honig">Honig</option>
+                  <option value="Zucker">Zucker</option>
+                  <option value="Zuckerrübensirup">Zuckerrübensirup</option>
+                  <option value="Backmalz (inaktiv)">Backmalz (inaktiv)</option>
+                  <option value="Backmalz (aktiv)">Backmalz (aktiv)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="inp-sweet-pct">Menge (% Mehl)</label>
+                <input type="number" id="inp-sweet-pct" min="0.5" max="6" step="0.5" value="1">
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-milk"> Milchanteil (für weiche Brötchen/Teige)</label>
+          <div id="milk-settings" class="sub-box hidden">
+            <div class="chip-grid" id="milk-chips">
+              <button type="button" class="chip chip-sm" data-milk="50">50 % des Hauptteigwassers</button>
+              <button type="button" class="chip chip-sm" data-milk="100">100 % des Hauptteigwassers</button>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-spice"> Brotgewürz / eigene Gewürzmischung</label>
+          <div id="spice-settings" class="sub-box hidden">
+            <div class="row row-2">
+              <div>
+                <label class="field-label" for="inp-spice-tsp">Menge (TL pro kg Teig)</label>
+                <input type="number" id="inp-spice-tsp" min="0.25" max="5" step="0.25" value="1">
+              </div>
+              <div>
+                <label class="field-label" for="inp-spice-label">Bezeichnung / Mischung</label>
+                <input type="text" id="inp-spice-label" value="Brotgewürz (Kümmel, Fenchel, Koriander, Anis)" placeholder="z. B. Brotgewürz oder eigene Mischung">
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="chk-vinegar"> Apfelessig (für Roggen/Hefe)</label>
+          <div id="vinegar-settings" class="sub-box hidden">
+            <div class="row row-2">
+              <div>
+                <label class="field-label" for="inp-vinegar-tsp">Menge (TL pro kg Teig)</label>
+                <input type="number" id="inp-vinegar-tsp" min="0.25" max="5" step="0.25" value="1">
+              </div>
+              <div class="muted" style="align-self:end; font-size:0.78rem; padding-bottom:6px;">
+                Skaliert automatisch mit dem Teiggewicht (ohne Hydrations-Änderung).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Equipment -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">7</span> Küchen- &amp; Equipment-Profil</h2>
+          </div>
+          <div class="row row-2">
+            <div>
+              <label class="field-label" for="inp-knead">Knetmethode</label>
+              <select id="inp-knead">
+                <option value="machine">Küchenmaschine</option>
+                <option value="hand">Handarbeit + Dehnen &amp; Falten</option>
+                <option value="noknead">No-Knead (mischen + falten)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="inp-vessel">Gärgefäß (Brot/Laib)</label>
+              <select id="inp-vessel">
+                <option value="bowl">Schüssel / Sieb mit bemehltem Tuch</option>
+                <option value="banneton">Gärkörbchen</option>
+                <option value="tin">Kastenform</option>
+              </select>
+            </div>
+          </div>
+          <div class="row row-2 mt-2">
+            <div>
+              <label class="field-label" for="inp-bake">Backgefäß / Unterlage</label>
+              <select id="inp-bake">
+                <option value="tray">Backblech</option>
+                <option value="stone">Pizzastein / Backstahl</option>
+                <option value="dutch">Gusseisentopf (Cocotte)</option>
+                <option value="tin">Kastenform</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="inp-oven">Ofen-Typ</label>
+              <select id="inp-oven">
+                <option value="home">Haushaltsofen</option>
+                <option value="pizza">Pizzaofen (350–450 °C+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="dutch-settings" class="sub-box hidden">
+            <div class="row row-3">
+              <div>
+                <label class="field-label" for="inp-dutch-cm">Topf-Durchmesser (cm)</label>
+                <input type="number" id="inp-dutch-cm" min="18" max="36" value="26">
+              </div>
+              <div>
+                <label class="field-label" for="inp-dutch-h">Nutzbare Höhe (cm)</label>
+                <input type="number" id="inp-dutch-h" min="6" max="25" step="0.5" value="12">
+              </div>
+              <div>
+                <label class="field-label" for="inp-dutch-max">Max. Temperatur (°C)</label>
+                <input type="number" id="inp-dutch-max" min="200" max="300" step="5" value="250">
+              </div>
+            </div>
+            <div id="dutch-vol-hint" class="muted mt-2"></div>
+          </div>
+
+          <div id="home-oven-settings" class="sub-box mt-2">
+            <label class="field-label" for="inp-oven-max">Ofen Max-Temperatur (°C)</label>
+            <input type="number" id="inp-oven-max" min="220" max="275" step="5" value="250">
+          </div>
+
+          <div id="pinsa-parbake-wrap" class="mt-2 hidden">
+            <label class="check-row"><input type="checkbox" id="chk-pinsa-parbake"> Mit Vorback-Schritt (für späteres Belegen)</label>
+          </div>
+        </div>
+
+        <!-- 8. Zeitplan & Raumtemperatur -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="step-num">8</span> Zeitplan &amp; Raumtemperatur</h2>
+          </div>
+          <div class="field">
+            <label class="field-label">Küchentemperatur</label>
+            <div class="chip-grid" id="temp-chips">
+              <button type="button" class="chip chip-sm" data-temp="cool">Kühl / Winter (18–20 °C)</button>
+              <button type="button" class="chip chip-sm" data-temp="normal">Normal (21–23 °C)</button>
+              <button type="button" class="chip chip-sm" data-temp="warm">Warm / Sommer (24–26 °C)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Führung</label>
+            <div class="chip-grid" id="schedule-chips">
+              <button type="button" class="chip chip-sm" data-sched="direct">Heute backen (direkt)</button>
+              <button type="button" class="chip chip-sm" data-sched="overnight">Über Nacht (Kühlschrank 4–6 °C)</button>
+            </div>
+          </div>
+
+          <div id="cold-hours-wrap" class="sub-box hidden">
+            <label class="field-label" for="inp-cold-h">Dauer der kalten Gare (Std.): <strong id="cold-readout">12 h</strong></label>
+            <input type="range" id="inp-cold-h" min="8" max="72" step="1" value="12">
+          </div>
+
+          <div class="field mt-2">
+            <label class="field-label" for="inp-target-dt">Soll fertig aus dem Ofen sein am/um:</label>
+            <input type="datetime-local" id="inp-target-dt">
+            <div class="chip-grid mt-2" id="quick-time-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Result -->
+      <div class="sticky-col">
+        <div class="card">
+          <div class="bp-grid" id="bp-summary"></div>
+          <div id="recipe-warnings"></div>
+
+          <div class="view-toggle" role="tablist">
+            <button type="button" class="active" data-rview="structured">Rezept &amp; Zeitplan</button>
+            <button type="button" data-rview="rk">Recipe-Keeper-Textblock</button>
+          </div>
+
+          <!-- View A -->
+          <div id="view-structured">
+            <h2 class="recipe-title" id="out-title">Rezepttitel</h2>
+            <div class="recipe-meta" id="out-meta"></div>
+            <div id="out-ingredients"></div>
+            <h4 style="margin:14px 0 6px; font-size:0.86rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--accent);">Zeitplan &amp; Zubereitung</h4>
+            <div class="timeline" id="out-timeline"></div>
+          </div>
+
+          <!-- View B -->
+          <div id="view-rk" class="hidden">
+            <textarea id="out-rk-text" class="rk-textarea" readonly aria-label="Recipe Keeper Textblock"></textarea>
+          </div>
+
+          <div class="action-grid">
+            <button type="button" class="btn btn-primary" id="btn-copy-rk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Für Recipe Keeper kopieren
+            </button>
+            <button type="button" class="btn" id="btn-copy-shop">Einkaufsliste (Bring!)</button>
+            <button type="button" class="btn" id="btn-export-ics">Kalender (.ics)</button>
+            <button type="button" class="btn" id="btn-copy-prompt">Bild-Prompt kopieren</button>
+            <button type="button" class="btn btn-sage" id="btn-save-fav">Als Favorit speichern</button>
+            <button type="button" class="btn" id="btn-to-log">Ins Backtagebuch</button>
+            <button type="button" class="btn" id="btn-print">Drucken</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: SAUERTEIG-LAB ==================== -->
+  <section id="tab-sauerteig" class="tab-panel">
+    <h2 class="section-title">Sauerteig-Lab</h2>
+    <p class="section-desc">Auffrisch-Rechner für dein Anstellgut und interaktive 7-Tage-Anzucht-Checkliste.</p>
+
+    <div class="tools-grid">
+      <!-- Refresh Calculator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Anstellgut-Auffrisch-Rechner</h3>
+        </div>
+        <div class="row row-2">
+          <div class="field">
+            <label class="field-label" for="sd-need">Benötigt fürs Rezept (g)</label>
+            <input type="number" id="sd-need" min="10" max="1000" value="100">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sd-keep">Gewünschter Rest fürs Glas (g)</label>
+            <input type="number" id="sd-keep" min="10" max="300" value="30">
+          </div>
+        </div>
+        <div class="row row-3">
+          <div class="field">
+            <label class="field-label" for="sd-ratio">Verhältnis</label>
+            <select id="sd-ratio">
+              <option value="1">1:1:1</option>
+              <option value="2">1:2:2</option>
+              <option value="3">1:3:3</option>
+              <option value="5" selected>1:5:5</option>
+              <option value="10">1:10:10</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sd-hyd">Hydration (%)</label>
+            <input type="number" id="sd-hyd" min="50" max="125" step="5" value="100">
+          </div>
+          <div class="field">
+            <label class="field-label" for="sd-temp">Küche (°C)</label>
+            <select id="sd-temp">
+              <option value="cool">18–20 °C</option>
+              <option value="normal" selected>21–23 °C</option>
+              <option value="warm">24–26 °C</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="sd-buffer" checked> +5 % Puffer gegen Glaswand-Verlust</label>
+        <div class="sub-box mt-2" id="sd-calc-out"></div>
+      </div>
+
+      <!-- 7-Day Starter Guide -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">7-Tage-Anzucht-Guide</h3>
+          <span class="badge badge-sage" id="sd-progress-badge">0 / 7 Tage</span>
+        </div>
+        <div class="row row-2">
+          <div class="field">
+            <label class="field-label" for="sd-guide-type">Getreideart</label>
+            <select id="sd-guide-type">
+              <option value="rye">Roggensauerteig (empfohlen)</option>
+              <option value="wheat">Weizensauerteig</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sd-guide-amt">Tages-Mehl/Wasser (g)</label>
+            <input type="number" id="sd-guide-amt" min="20" max="50" step="5" value="30">
+          </div>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="sd-progress-fill"></div></div>
+        <div id="sd-guide-days"></div>
+        <div class="action-grid">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-sd-guide">Anleitung für Recipe Keeper kopieren</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-reset-sd-guide">Fortschritt zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: MINI-TOOLS ==================== -->
+  <section id="tab-tools" class="tab-panel">
+    <h2 class="section-title">Mini-Tools</h2>
+    <p class="section-desc">Praktische Rechner für Wassertemperatur, Hefeumrechnung, Bäckerprozente und Backformen.</p>
+
+    <div class="tools-grid">
+      <!-- 1. Schüttwassertemperatur -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Schüttwassertemperatur-Rechner</h3>
+        <div class="chip-grid" style="margin-bottom:8px;">
+          <button type="button" class="chip chip-sm" data-tt="24">Weizen/Brötchen (24 °C)</button>
+          <button type="button" class="chip chip-sm" data-tt="23">Pizza/Pinsa (23 °C)</button>
+          <button type="button" class="chip chip-sm" data-tt="26">Mischbrot (26 °C)</button>
+          <button type="button" class="chip chip-sm" data-tt="28">Roggenbrot (28 °C)</button>
+        </div>
+        <div class="row row-2">
+          <div class="field">
+            <label class="field-label" for="wt-target">Ziel-Teigtemp. (°C)</label>
+            <input type="number" id="wt-target" value="24" step="0.5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="wt-method">Knetmethode (Reibung)</label>
+            <select id="wt-method">
+              <option value="2">Hand (+2 °C)</option>
+              <option value="5">Spiralkneter (+5 °C)</option>
+              <option value="7" selected>Küchenmaschine (+7 °C)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row row-3">
+          <div class="field">
+            <label class="field-label" for="wt-flour">Mehltemp. (°C)</label>
+            <input type="number" id="wt-flour" value="20" step="0.5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="wt-room">Raumtemp. (°C)</label>
+            <input type="number" id="wt-room" value="21" step="0.5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="wt-friction">Reibung (°C)</label>
+            <input type="number" id="wt-friction" value="7" step="0.5">
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="wt-has-pref"> Mit Vorteig / Anstellgut (Faktor 4)</label>
+        <div id="wt-pref-wrap" class="field hidden">
+          <label class="field-label" for="wt-pref">Vorteig-/ST-Temperatur (°C)</label>
+          <input type="number" id="wt-pref" value="22" step="0.5">
+        </div>
+        <div class="sub-box mt-2" id="wt-out"></div>
+      </div>
+
+      <!-- 2. Hefe-Umrechner & Zeit-Temperatur -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Hefe-Umrechner &amp; Zeit-Temperatur</h3>
+        <div class="row row-2">
+          <div class="field">
+            <label class="field-label" for="yc-fresh">Frische Hefe (g)</label>
+            <input type="number" id="yc-fresh" value="10" min="0" step="0.5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="yc-flour">Mehlmenge optional (g)</label>
+            <input type="number" id="yc-flour" value="500" min="0" step="50">
+          </div>
+        </div>
+        <div class="sub-box" id="yc-out"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
+        <div class="row row-3">
+          <div class="field">
+            <label class="field-label" for="tt-base-h">Basis-Gärzeit (Std.)</label>
+            <input type="number" id="tt-base-h" value="2" min="0.25" step="0.25">
+          </div>
+          <div class="field">
+            <label class="field-label" for="tt-base-c">Bei Temp. (°C)</label>
+            <input type="number" id="tt-base-c" value="22" min="4" max="35">
+          </div>
+          <div class="field">
+            <label class="field-label" for="tt-new-c">Neue Temp. (°C)</label>
+            <input type="number" id="tt-new-c" value="19" min="4" max="35">
+          </div>
+        </div>
+        <div class="sub-box" id="tt-out"></div>
+      </div>
+
+      <!-- 3. Bäckerprozent-Rechner & Skalierer -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Bäckerprozent-Rechner &amp; Skalierer</h3>
+          <button type="button" class="btn btn-sm" id="btn-bp-add">+ Zeile</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="bp-table">
+            <thead>
+              <tr><th>Zutat</th><th>Typ</th><th>g</th><th>%</th><th></th></tr>
+            </thead>
+            <tbody id="bp-tbody"></tbody>
+          </table>
+        </div>
+        <div class="sub-box mt-2" id="bp-calc-summary"></div>
+        <div class="row row-2 mt-2">
+          <div class="field">
+            <label class="field-label" for="bp-target-w">Auf Zielgewicht skalieren (g)</label>
+            <input type="number" id="bp-target-w" placeholder="z. B. 1000">
+          </div>
+          <div class="field">
+            <label class="field-label">Schnell-Faktor</label>
+            <div class="chip-grid">
+              <button type="button" class="btn btn-sm" data-bp-mult="0.5">0,5×</button>
+              <button type="button" class="btn btn-sm" data-bp-mult="1.5">1,5×</button>
+              <button type="button" class="btn btn-sm" data-bp-mult="2">2×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Form- & Topf-Größen-Umrechner -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">Form- &amp; Topf-Größen-Umrechner</h3>
+        <div class="field">
+          <label class="field-label" for="fm-type">Formtyp</label>
+          <select id="fm-type">
+            <option value="round">Rund (Topf / Gärkörbchen)</option>
+            <option value="oval">Oval (Gärkörbchen / Bräter)</option>
+            <option value="tin">Kastenform</option>
+            <option value="tray">Backblech (Focaccia / Blechpizza)</option>
+          </select>
+        </div>
+        <div class="row row-3" id="fm-inputs"></div>
+        <div class="sub-box mt-2" id="fm-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: FAVORITEN & BACKUP ==================== -->
+  <section id="tab-favoriten" class="tab-panel">
+    <h2 class="section-title">Favoriten &amp; Backup</h2>
+    <p class="section-desc">Speichere deine bewährten Einstellungen lokal im Browser oder exportiere ein Backup als JSON-Datei.</p>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Gespeicherte Favoriten</h3>
+      </div>
+      <div id="fav-list" class="item-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Schnellstart-Beispiele</h3>
+        <span class="muted">Nur auf Klick in den Generator laden — wird nicht automatisch gespeichert.</span>
+      </div>
+      <div class="item-grid" id="example-list"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:8px;">Backup &amp; Geräte-Transfer</h3>
+      <p class="muted" style="margin-top:0;">Enthält alle Favoriten, Standard-Favorit, eigene Mehl-Mixe, Backtagebuch und den 7-Tage-Sauerteig-Fortschritt.</p>
+      <div class="action-grid">
+        <button type="button" class="btn btn-primary" id="btn-export-json">Alle Daten exportieren (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          Backup importieren (.json)
+          <input type="file" id="inp-import-json" accept="application/json" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: BACKTAGEBUCH ==================== -->
+  <section id="tab-tagebuch" class="tab-panel">
+    <h2 class="section-title">Backtagebuch</h2>
+    <p class="section-desc">Dokumentiere deine Backversuche mit Bewertung, Schnell-Tags und Notizen (lokal gespeichert).</p>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" id="log-form-title">Neuer Backversuch</h3>
+        <button type="button" class="btn btn-sm hidden" id="btn-log-cancel">Abbrechen</button>
+      </div>
+      <div class="row row-3">
+        <div class="field">
+          <label class="field-label" for="log-title">Titel</label>
+          <input type="text" id="log-title" placeholder="z. B. Rustikales Bauernbrot">
+        </div>
+        <div class="field">
+          <label class="field-label" for="log-date">Datum</label>
+          <input type="date" id="log-date">
+        </div>
+        <div class="field">
+          <label class="field-label" for="log-type">Gebäckart</label>
+          <select id="log-type">
+            <option value="Brot">Brot</option>
+            <option value="Brötchen">Brötchen</option>
+            <option value="Baguette">Baguette</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Pinsa">Pinsa</option>
+            <option value="Focaccia">Focaccia</option>
+            <option value="Ciabatta">Ciabatta</option>
+          </select>
+        </div>
+      </div>
+      <div class="row row-3">
+        <div class="field">
+          <label class="field-label" for="log-leaven">Triebmittel</label>
+          <input type="text" id="log-leaven" placeholder="z. B. Frische Hefe / ST">
+        </div>
+        <div class="field">
+          <label class="field-label" for="log-flours">Mehl-Mix</label>
+          <input type="text" id="log-flours" placeholder="z. B. 70 % W550, 30 % R1150">
+        </div>
+        <div class="field">
+          <label class="field-label" for="log-hyd">Hydration (%)</label>
+          <input type="number" id="log-hyd" step="0.5" placeholder="67">
+        </div>
+      </div>
+      <div class="row row-2">
+        <div class="field">
+          <label class="field-label" for="log-weight">Teiggewicht (g)</label>
+          <input type="number" id="log-weight" placeholder="900">
+        </div>
+        <div class="field">
+          <label class="field-label" for="log-setup">Back-Setup</label>
+          <input type="text" id="log-setup" placeholder="z. B. 26 cm Topf, 240 °C">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Bewertung</label>
+        <div class="stars" id="log-stars"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">Schnell-Tags</label>
+        <div class="chip-grid" id="log-quick-tags"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="log-notes">Notizen</label>
+        <textarea id="log-notes" rows="3" placeholder="Geschmack, Krume, Ofentrieb, Änderungen fürs nächste Mal..."></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-log-save">Eintrag speichern</button>
+    </div>
+
+    <div class="card">
+      <div class="row row-3" style="margin-bottom:12px;">
+        <input type="text" id="log-search" placeholder="Suche in Titel, Notizen, Mehl...">
+        <select id="log-filter-type">
+          <option value="">Alle Gebäckarten</option>
+          <option value="Brot">Brot</option>
+          <option value="Brötchen">Brötchen</option>
+          <option value="Baguette">Baguette</option>
+          <option value="Pizza">Pizza</option>
+          <option value="Pinsa">Pinsa</option>
+          <option value="Focaccia">Focaccia</option>
+          <option value="Ciabatta">Ciabatta</option>
+        </select>
+        <select id="log-filter-stars">
+          <option value="0">Alle Bewertungen</option>
+          <option value="5">5 Sterne</option>
+          <option value="4">ab 4 Sterne</option>
+          <option value="3">ab 3 Sterne</option>
+        </select>
+      </div>
+      <div id="log-list" class="item-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="modal-title">Titel</h3>
+    <p id="modal-msg" class="muted" style="margin-top:0;"></p>
+    <div id="modal-input-wrap" class="hidden">
+      <input type="text" id="modal-input" placeholder="Name eingeben">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modal-cancel">Abbrechen</button>
+      <button type="button" class="btn btn-primary" id="modal-confirm">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===================== CONSTANTS & DATA =====================
+  const LS_FAVS = "teigwerk_favorites_v1";
+  const LS_DEFAULT_FAV = "teigwerk_default_fav_v1";
+  const LS_LOGS = "teigwerk_logs_v1";
+  const LS_SD_GUIDE = "teigwerk_sd_guide_v1";
+  const LS_CUSTOM_MIXES = "teigwerk_custom_mixes_v1";
+
+  const FLOUR_TYPES = [
+    { id: "w405", name: "Weizenmehl Type 405", group: "Weizen", waterAdj: 0 },
+    { id: "w550", name: "Weizenmehl Type 550", group: "Weizen", waterAdj: 0 },
+    { id: "w1050", name: "Weizenmehl Type 1050", group: "Weizen", waterAdj: 3 },
+    { id: "wvk", name: "Weizenvollkorn", group: "Weizen", waterAdj: 8 },
+    { id: "tipo00", name: "Tipo 00 (Pizza)", group: "Weizen", waterAdj: 0 },
+    { id: "t65", name: "Französisches T65", group: "Weizen", waterAdj: 2 },
+    { id: "manitoba", name: "Manitoba (backstark)", group: "Weizen", waterAdj: 5 },
+    { id: "d630", name: "Dinkelmehl Type 630", group: "Dinkel", waterAdj: 0 },
+    { id: "druch", name: "Dinkelruchmehl", group: "Dinkel", waterAdj: 5 },
+    { id: "d1050", name: "Dinkelmehl Type 1050", group: "Dinkel", waterAdj: 3 },
+    { id: "dvk", name: "Dinkelvollkorn", group: "Dinkel", waterAdj: 8 },
+    { id: "r997", name: "Roggenmehl Type 997", group: "Roggen", waterAdj: 6 },
+    { id: "r1150", name: "Roggenmehl Type 1150", group: "Roggen", waterAdj: 8 },
+    { id: "rvk", name: "Roggenvollkorn", group: "Roggen", waterAdj: 12 },
+    { id: "rice", name: "Reismehl", group: "Spezial", waterAdj: 10 },
+    { id: "soy", name: "Sojamehl", group: "Spezial", waterAdj: 12 },
+    { id: "kartoffel", name: "Kartoffelflocken", group: "Spezial", waterAdj: 18 }
+  ];
+
+  // Feste Mehl-Mixe (auf iPhone & PC sofort identisch, ohne Backup-Import).
+  // Zum Ergänzen einfach einen Eintrag kopieren; `modules` bestimmt, bei welchem Gebäck der Button erscheint.
+  const MEHL_MIXE = [
+    {
+      id: "preset_weizenmisch_70_30",
+      name: "Weizenmisch 70/30",
+      modules: ["brot"],
+      flours: [{ id: "w1050", pct: 70 }, { id: "r1150", pct: 30 }]
+    },
+    {
+      id: "preset_roggenmisch_60_40",
+      name: "Roggenmisch 60/40",
+      modules: ["brot"],
+      flours: [{ id: "r1150", pct: 60 }, { id: "w1050", pct: 40 }]
+    },
+    {
+      id: "preset_bauernbrot_50_40_10",
+      name: "Bauernbrot 50/40/10",
+      modules: ["brot"],
+      flours: [{ id: "w1050", pct: 50 }, { id: "r1150", pct: 40 }, { id: "rvk", pct: 10 }]
+    },
+    {
+      id: "preset_dinkel_landbrot_70_30",
+      name: "Dinkel-Landbrot 70/30",
+      modules: ["brot"],
+      flours: [{ id: "d630", pct: 70 }, { id: "dvk", pct: 30 }]
+    },
+    {
+      id: "preset_pinsa_klassik",
+      name: "Pinsa-Klassik 80/15/5",
+      modules: ["pinsa"],
+      flours: [{ id: "tipo00", pct: 80 }, { id: "rice", pct: 15 }, { id: "soy", pct: 5 }]
+    }
+  ];
+
+  const BAKERY_MODULES = {
+    brot: {
+      name: "Brot",
+      sub: "Topf · Stein · Kasten",
+      category: "Brot",
+      variants: [
+        { id: "topf", name: "Topfbrot (Gusseisen)" },
+        { id: "frei", name: "Freigeschoben (Stein/Blech)" },
+        { id: "kasten", name: "Kastenform" }
+      ],
+      defaultHyd: { beginner: 62, standard: 67, advanced: 73 },
+      defaultSalt: 2.0,
+      defaultCount: 1,
+      defaultPiece: 900,
+      bakeTemp: 240,
+      bakeMin: 48
+    },
+    broetchen: {
+      name: "Brötchen",
+      sub: "Schnitt · Kruste",
+      category: "Brötchen",
+      variants: [
+        { id: "schnitt", name: "Schnittbrötchen (Sonntag)" },
+        { id: "kruste", name: "Krustenbrötchen rustikal" },
+        { id: "overnight", name: "Über-Nacht-Brötchen" }
+      ],
+      defaultHyd: { beginner: 60, standard: 64, advanced: 68 },
+      defaultSalt: 2.0,
+      defaultCount: 8,
+      defaultPiece: 85,
+      bakeTemp: 230,
+      bakeMin: 20
+    },
+    baguette: {
+      name: "Baguette",
+      sub: "Klassisch · Vorteig",
+      category: "Baguette",
+      variants: [
+        { id: "klassisch", name: "Klassisch französisch" },
+        { id: "vorteig", name: "Mit Vorteig" }
+      ],
+      defaultHyd: { beginner: 64, standard: 68, advanced: 74 },
+      defaultSalt: 2.0,
+      defaultCount: 3,
+      defaultPiece: 280,
+      bakeTemp: 240,
+      bakeMin: 24
+    },
+    pizza: {
+      name: "Pizza",
+      sub: "Neapol. · Dünn · Blech",
+      category: "Pizza",
+      variants: [
+        { id: "neapol", name: "Neapolitanisch" },
+        { id: "classic", name: "Klassisch dünn/knusprig" },
+        { id: "blech", name: "Blechpizza" }
+      ],
+      defaultHyd: { beginner: 60, standard: 64, advanced: 68 },
+      defaultSalt: 2.6,
+      defaultCount: 4,
+      defaultPiece: 250,
+      bakeTemp: 250,
+      bakeMin: 8
+    },
+    pinsa: {
+      name: "Pinsa",
+      sub: "Luftig · Vorbackbar",
+      category: "Pinsa",
+      variants: [
+        { id: "klassisch", name: "Klassische Pinsa" }
+      ],
+      defaultHyd: { beginner: 70, standard: 75, advanced: 80 },
+      defaultSalt: 2.6,
+      defaultCount: 2,
+      defaultPiece: 280,
+      bakeTemp: 250,
+      bakeMin: 10
+    },
+    focaccia: {
+      name: "Focaccia",
+      sub: "Blech · Olivenöl",
+      category: "Focaccia",
+      variants: [
+        { id: "blech", name: "Blech-Focaccia" }
+      ],
+      defaultHyd: { beginner: 70, standard: 75, advanced: 80 },
+      defaultSalt: 2.6,
+      defaultCount: 1,
+      defaultPiece: 900,
+      bakeTemp: 230,
+      bakeMin: 24
+    },
+    ciabatta: {
+      name: "Ciabatta",
+      sub: "Rustikal · Luftig",
+      category: "Ciabatta",
+      variants: [
+        { id: "rustikal", name: "Rustikales Ciabatta" }
+      ],
+      defaultHyd: { beginner: 70, standard: 75, advanced: 80 },
+      defaultSalt: 2.2,
+      defaultCount: 2,
+      defaultPiece: 350,
+      bakeTemp: 240,
+      bakeMin: 26
+    }
+  };
+
+  const QUICK_TAGS = [
+    "Tolle Kruste", "Schöne Porung", "Zu feucht", "Etwas dicht",
+    "Zu salzig", "Super Geschmack", "Nächstes Mal +2 % Wasser",
+    "Nächstes Mal -2 % Wasser", "Kürzer gehen lassen"
+  ];
+
+  const EXAMPLES = [
+    {
+      name: "Einfaches Weizen-Topfbrot (Hefe)",
+      desc: "900 g · Frische Hefe · 64 % Hydration · 26 cm Topf",
+      state: {
+        module: "brot", variant: "topf", brotWeight: 900,
+        leaven: "fresh", preferment: "none",
+        flours: [{ id: "w550", pct: 100 }],
+        level: "beginner", hydration: 64, saltPct: 2.0,
+        kochEnabled: false, fatEnabled: false, sweetEnabled: false, milkEnabled: false,
+        knead: "machine", vessel: "bowl", bake: "dutch", dutchCm: 26, dutchMax: 250,
+        oven: "home", ovenMax: 250, kitchenTemp: "normal", schedule: "direct", coldHours: 12
+      }
+    },
+    {
+      name: "Über-Nacht-Sonntagsbrötchen",
+      desc: "8 × 85 g · Frische Hefe · 62 % Hydration · 12 h kalt",
+      state: {
+        module: "broetchen", variant: "overnight", count: 8, pieceWeight: 85,
+        leaven: "fresh", preferment: "none",
+        flours: [{ id: "w550", pct: 100 }],
+        level: "standard", hydration: 62, saltPct: 2.0,
+        kochEnabled: false, fatEnabled: false, sweetEnabled: false, milkEnabled: false,
+        knead: "machine", vessel: "bowl", bake: "stone", oven: "home", ovenMax: 250,
+        kitchenTemp: "normal", schedule: "overnight", coldHours: 12
+      }
+    },
+    {
+      name: "Neapolitanische Pizza 48h",
+      desc: "4 × 250 g · Tipo 00 · 65 % Hydration · 48 h kalt",
+      state: {
+        module: "pizza", variant: "neapol", count: 4, pieceWeight: 250,
+        leaven: "fresh", preferment: "none",
+        flours: [{ id: "tipo00", pct: 100 }],
+        level: "standard", hydration: 65, saltPct: 2.8,
+        kochEnabled: false, fatEnabled: false, sweetEnabled: false, milkEnabled: false,
+        knead: "machine", vessel: "bowl", bake: "stone", oven: "home", ovenMax: 250,
+        kitchenTemp: "normal", schedule: "overnight", coldHours: 48
+      }
+    }
+  ];
+
+  // ===================== STATE =====================
+  function defaultTargetDateTime() {
+    const d = new Date();
+    d.setHours(18, 0, 0, 0);
+    if (d.getTime() < Date.now() + 3600 * 1000) {
+      d.setDate(d.getDate() + 1);
+      d.setHours(18, 0, 0, 0);
+    }
+    return toLocalInputVal(d);
+  }
+
+  function createNeutralState() {
+    return {
+      module: "brot",
+      variant: "topf",
+      brotWeight: 900,
+      count: 8,
+      pieceWeight: 85,
+      focMode: "30x40",
+      focW: 30,
+      focL: 40,
+      focWeight: 900,
+      leaven: "fresh",
+      sdPct: 20,
+      sdHyd: 100,
+      sdRatio: "1:5:5",
+      comboYeastPct: 0.2,
+      preferment: "none",
+      prefPct: 25,
+      prefHyd: 50,
+      flours: [{ id: "w550", pct: 100 }],
+      level: "standard",
+      hydration: 67,
+      saltPct: 2.0,
+      kochEnabled: false,
+      kochType: "Körnermix",
+      kochPct: 10,
+      kochRatio: 1.5,
+      fatEnabled: false,
+      fatType: "Olivenöl",
+      fatPct: 3,
+      sweetEnabled: false,
+      sweetType: "Honig",
+      sweetPct: 1,
+      milkEnabled: false,
+      milkShare: 50,
+      spiceEnabled: false,
+      spiceTspPerKg: 1,
+      spiceLabel: "Brotgewürz (Kümmel, Fenchel, Koriander, Anis)",
+      vinegarEnabled: false,
+      vinegarTspPerKg: 1,
+      knead: "machine",
+      vessel: "bowl",
+      bake: "tray",
+      dutchCm: 26,
+      dutchMax: 250,
+      dutchHeightCm: 12,
+      oven: "home",
+      ovenMax: 250,
+      pinsaParbake: false,
+      kitchenTemp: "normal",
+      schedule: "direct",
+      coldHours: 12,
+      targetDt: defaultTargetDateTime(),
+      rview: "structured"
+    };
+  }
+
+  let state = createNeutralState();
+  let lastRecipe = null;
+  let activeMixId = null;
+  let previousFlours = null;
+
+  // ===================== HELPERS =====================
+  function $(id) { return document.getElementById(id); }
+
+  function fmt(num, dec = 0) {
+    if (!Number.isFinite(num)) return "0";
+    return num.toFixed(dec).replace(".", ",");
+  }
+
+  function fmtWeight(g) {
+    if (g < 1) return fmt(g, 1) + " g";
+    if (Math.abs(g - Math.round(g)) < 0.05) return Math.round(g) + " g";
+    return fmt(g, 1) + " g";
+  }
+
+  function toLocalInputVal(d) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function fmtDateTime(d) {
+    const days = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    const pad = n => String(n).padStart(2, "0");
+    return `${days[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function addMinutes(date, mins) {
+    return new Date(date.getTime() + mins * 60000);
+  }
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function copyText(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    showToast(ok ? successMsg : "Kopieren fehlgeschlagen — bitte manuell markieren.");
+  }
+
+  function openModal({ title, msg, inputValue = null, confirmText = "OK", onConfirm }) {
+    $("modal-title").textContent = title;
+    $("modal-msg").textContent = msg || "";
+    const wrap = $("modal-input-wrap");
+    const inp = $("modal-input");
+    if (inputValue !== null) {
+      wrap.classList.remove("hidden");
+      inp.value = inputValue;
+      setTimeout(() => inp.focus(), 50);
+    } else {
+      wrap.classList.add("hidden");
+    }
+    $("modal-confirm").textContent = confirmText;
+    $("modal-backdrop").classList.add("open");
+
+    const close = () => $("modal-backdrop").classList.remove("open");
+    $("modal-cancel").onclick = close;
+    $("modal-confirm").onclick = () => {
+      const val = inp.value.trim();
+      close();
+      if (onConfirm) onConfirm(val);
+    };
+  }
+
+  function loadLS(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveLS(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function escHtml(s) {
+    const d = document.createElement("div");
+    d.textContent = String(s == null ? "" : s);
+    return d.innerHTML;
+  }
+
+  function flourInfo(id) {
+    return FLOUR_TYPES.find(f => f.id === id) || FLOUR_TYPES[1];
+  }
+
+  // ===================== RECIPE CALCULATION ENGINE =====================
+  function getTargetWeight() {
+    if (state.module === "brot") return Math.max(400, Number(state.brotWeight) || 900);
+    if (state.module === "focaccia") {
+      if (state.focMode === "manual") return Math.max(300, Number(state.focWeight) || 900);
+      return Math.round((Number(state.focW) || 30) * (Number(state.focL) || 40) * 0.75);
+    }
+    return Math.max(1, Number(state.count) || 1) * Math.max(30, Number(state.pieceWeight) || 100);
+  }
+
+  function computeRecipe() {
+    const mod = BAKERY_MODULES[state.module];
+    const targetWeight = getTargetWeight();
+    const warnings = [];
+
+    // Temp factor
+    const tempFactor = state.kitchenTemp === "cool" ? 1.35 : (state.kitchenTemp === "warm" ? 0.75 : 1.0);
+    const tempLabel = state.kitchenTemp === "cool" ? "18–20 °C" : (state.kitchenTemp === "warm" ? "24–26 °C" : "21–23 °C");
+
+    // Flour normalization
+    let sumPct = state.flours.reduce((a, f) => a + (Number(f.pct) || 0), 0);
+    if (sumPct <= 0) sumPct = 100;
+    const normFlours = state.flours.map(f => ({ id: f.id, pct: (Number(f.pct) || 0) / sumPct * 100 }));
+
+    const isSD = state.leaven === "sd_wheat" || state.leaven === "sd_rye" || state.leaven === "combo";
+    const isCombo = state.leaven === "combo";
+    const isDry = state.leaven === "dry";
+    const hasPref = state.preferment !== "none";
+
+    // Estimate yeast %
+    let yeastFreshPct = 0;
+    if (isCombo) {
+      yeastFreshPct = Number(state.comboYeastPct) || 0.2;
+    } else if (!isSD) {
+      if (state.schedule === "overnight") {
+        const ch = Number(state.coldHours) || 12;
+        if (ch >= 40) yeastFreshPct = 0.15;
+        else if (ch >= 24) yeastFreshPct = 0.3;
+        else if (ch >= 14) yeastFreshPct = 0.5;
+        else yeastFreshPct = 0.8;
+      } else {
+        yeastFreshPct = (state.module === "pizza" || state.module === "pinsa") ? 1.2 : 2.0;
+        if (state.kitchenTemp === "cool") yeastFreshPct *= 1.2;
+        if (state.kitchenTemp === "warm") yeastFreshPct *= 0.8;
+      }
+      yeastFreshPct = Math.round(yeastFreshPct * 100) / 100;
+    }
+    const yeastEffectivePct = isDry ? yeastFreshPct / 3 : yeastFreshPct;
+
+    // Total baker's percentage (excluding soaker seeds/water which are tracked clearly)
+    const H = Number(state.hydration) || 65;
+    const S = Number(state.saltPct) || 2.0;
+    const fatP = state.fatEnabled ? (Number(state.fatPct) || 0) : 0;
+    const sweetP = state.sweetEnabled ? (Number(state.sweetPct) || 0) : 0;
+
+    // Exact core dough divisor
+    const totalPct = 100 + H + S + fatP + sweetP + yeastEffectivePct;
+    const totalFlour = targetWeight / (totalPct / 100);
+    const totalWater = totalFlour * (H / 100);
+
+    // Starter contribution
+    let sdTotal = 0, sdFlour = 0, sdWater = 0;
+    if (isSD) {
+      const sdRatioPct = (Number(state.sdPct) || 20) / 100;
+      const sdHydFrac = (Number(state.sdHyd) || 100) / 100;
+      sdFlour = totalFlour * sdRatioPct * (1 / (1 + sdHydFrac));
+      sdWater = sdFlour * sdHydFrac;
+      sdTotal = sdFlour + sdWater;
+    }
+
+    // Preferment contribution
+    let prefTotal = 0, prefFlour = 0, prefWater = 0, prefYeast = 0;
+    if (hasPref) {
+      const prefFrac = (Number(state.prefPct) || 25) / 100;
+      const prefHydFrac = state.preferment === "poolish" ? 1.0 : ((Number(state.prefHyd) || 50) / 100);
+      prefFlour = totalFlour * prefFrac;
+      prefWater = prefFlour * prefHydFrac;
+      prefTotal = prefFlour + prefWater;
+      prefYeast = Math.max(0.1, prefFlour * 0.002);
+    }
+
+    // Main dough flour & water (exact remainder)
+    const mainFlourTotal = Math.round(totalFlour - sdFlour - prefFlour);
+    const mainWaterTotal = Math.round(totalWater - sdWater - prefWater);
+
+    if (sdFlour + prefFlour > totalFlour * 0.95) {
+      warnings.push({ type: "danger", text: "Anstellgut + Vorteig enthalten fast so viel oder mehr Mehl als der Gesamtteig. Bitte Anteil reduzieren." });
+    }
+    if (mainWaterTotal < 0) {
+      warnings.push({ type: "danger", text: "Anstellgut + Vorteig enthalten bereits mehr Wasser als deine gewählte Gesamthydration. Bitte Hydration erhöhen oder Vorteig reduzieren." });
+    }
+
+    // Split flours (rounded cleanly to match totalFlour)
+    const roundedSdFlour = Math.round(sdFlour);
+    const roundedSdWater = Math.round(sdWater);
+    const roundedPrefFlour = Math.round(prefFlour);
+    const roundedPrefWater = Math.round(prefWater);
+
+    const exactMainFlour = Math.max(0, Math.round(totalFlour) - roundedSdFlour - roundedPrefFlour);
+    const flourBreakdown = [];
+    let accF = 0;
+    normFlours.forEach((f, idx) => {
+      const amt = idx === normFlours.length - 1 ? (exactMainFlour - accF) : Math.round(exactMainFlour * f.pct / 100);
+      accF += amt;
+      flourBreakdown.push({ id: f.id, name: flourInfo(f.id).name, amt, pct: f.pct });
+    });
+
+    const saltG = Math.round(totalFlour * S / 100);
+    const fatG = fatP > 0 ? Math.round(totalFlour * fatP / 100) : 0;
+    const sweetG = sweetP > 0 ? Math.round(totalFlour * sweetP / 100) : 0;
+    const spiceTsp = state.spiceEnabled ? Math.round(((Number(state.spiceTspPerKg) || 0) * (targetWeight / 1000)) * 4) / 4 : 0;
+    const spiceText = (state.spiceLabel || "").trim() || "Brotgewürz (Kümmel, Fenchel, Koriander, Anis)";
+    const vinegarTsp = state.vinegarEnabled ? Math.round(((Number(state.vinegarTspPerKg) || 0) * (targetWeight / 1000)) * 4) / 4 : 0;
+    let yeastG = !isSD || isCombo ? Math.round(totalFlour * yeastEffectivePct / 100 * 10) / 10 : 0;
+
+    // Reconcile rounding difference cleanly into mainWater so sum === targetWeight
+    const exactCoreSum = roundedSdFlour + roundedSdWater + roundedPrefFlour + roundedPrefWater +
+      accF + mainWaterTotal + saltG + fatG + sweetG + Math.round(yeastG);
+    const diff = targetWeight - exactCoreSum;
+    const finalMainWater = mainWaterTotal + diff;
+
+    // Milk split (does not change hydration)
+    let milkG = 0, waterOnlyG = finalMainWater;
+    if (state.milkEnabled && finalMainWater > 0) {
+      milkG = Math.round(finalMainWater * (Number(state.milkShare) || 50) / 100);
+      waterOnlyG = finalMainWater - milkG;
+    }
+
+    // Soaker (Kochstück) — tracked separately as extra seeds + extra soak water
+    let kochSeedsG = 0, kochWaterG = 0;
+    if (state.kochEnabled) {
+      kochSeedsG = Math.round(totalFlour * (Number(state.kochPct) || 10) / 100);
+      kochWaterG = Math.round(kochSeedsG * (Number(state.kochRatio) || 1.5));
+    }
+
+    // Warnings
+    const speltPct = normFlours.filter(f => f.id.startsWith("d")).reduce((a, f) => a + f.pct, 0);
+    const ryePct = normFlours.filter(f => f.id.startsWith("r")).reduce((a, f) => a + f.pct, 0);
+    const wholePct = normFlours.filter(f => ["wvk", "dvk", "rvk"].includes(f.id)).reduce((a, f) => a + f.pct, 0);
+    const weakOnly = normFlours.every(f => ["w405", "w550"].includes(f.id));
+
+    if (speltPct > 0) {
+      warnings.push({ type: "info", text: `Dinkelanteil (${fmt(speltPct, 0)} %): Dinkel reagiert empfindlich auf Überkneten — kürzer und schonender kneten.` });
+    }
+    if (ryePct > 30) {
+      warnings.push({ type: "warn", text: `Hoher Roggenanteil (${fmt(ryePct, 0)} %): Der Teig wird klebriger. ${!isSD ? "Bei Hefe empfehlen wir 1 TL Apfelessig für bessere Backeigenschaften." : "Roggensauerteig ist dafür ideal."}` });
+    }
+    if (H > 72 && weakOnly) {
+      warnings.push({ type: "warn", text: `Hohe Hydration (${H} %) mit reinem Weizen 405/550: Der Teig kann sehr weich/klebrig werden. Manitoba, T65 oder weniger Wasser helfen.` });
+    }
+    if (state.bake === "dutch") {
+      const diamCm = Number(state.dutchCm) || 26;
+      const hCm = Number(state.dutchHeightCm) || 12;
+      const volL = (Math.PI * Math.pow(diamCm / 2, 2) * hCm) / 1000;
+      const maxDoughG = Math.round(volL * 320);
+      const ratio = targetWeight / Math.max(1, maxDoughG);
+      if (ratio > 1.15) {
+        warnings.push({ type: "danger", text: `Topf-Volumenüberschreitung: ${targetWeight} g Teig sind für einen ${diamCm}-cm-Topf (ca. ${fmt(volL, 1)} L, Richtwert bis ~${maxDoughG} g) zu viel — Deckelkontakt oder Überlaufen droht. Auf 2 Laibe teilen oder größeren Topf/Kastenform nutzen.` });
+      } else if (ratio > 0.95) {
+        warnings.push({ type: "warn", text: `Topf gut ausgelastet: ${targetWeight} g Teig liegen nahe am Richtwert für ${diamCm} cm (ca. ${fmt(volL, 1)} L, ~${maxDoughG} g). Gut einschneiden und Ofentrieb beobachten.` });
+      }
+      if (state.oven === "home") {
+        const targetTemp = Math.min(mod.bakeTemp, Number(state.ovenMax) || 250);
+        if (targetTemp > (Number(state.dutchMax) || 250)) {
+          warnings.push({ type: "danger", text: `Zieltemperatur (${targetTemp} °C) liegt über dem angegebenen Topf-Maximum (${state.dutchMax} °C)!` });
+        }
+      }
+    }
+    if (state.oven === "pizza" && (fatP > 2 || sweetP > 1)) {
+      warnings.push({ type: "warn", text: "Pizzaofen (350–450 °C+): Wenig oder kein Öl/Zucker verwenden, sonst verbrennt der Rand zu schnell." });
+    }
+
+    // Timeline backward planning
+    const targetDt = state.targetDt ? new Date(state.targetDt) : addMinutes(new Date(), 360);
+    const bakeMin = state.oven === "pizza" ? 2 : (state.module === "pinsa" && state.pinsaParbake ? 6 : mod.bakeMin);
+    const bakeTemp = state.oven === "pizza" ? 420 : Math.min(mod.bakeTemp, Number(state.ovenMax) || 250, state.bake === "dutch" ? (Number(state.dutchMax) || 250) : 999);
+    const preheatMin = state.bake === "dutch" ? 40 : (state.bake === "stone" ? 45 : 20);
+
+    const proofMin = Math.round((state.module === "broetchen" ? 45 : 60) * tempFactor * (isSD ? 1.8 : 1));
+    const bulkMin = Math.round((state.module === "pizza" || state.module === "pinsa" ? 60 : 90) * tempFactor * (isSD ? 2.0 : 1));
+    const coldMin = state.schedule === "overnight" ? (Number(state.coldHours) || 12) * 60 : 0;
+    const shapeMin = 15;
+    const mixMin = state.knead === "noknead" ? 5 : 15;
+
+    // Realistic starter feed time by ratio & temperature
+    let sdFeedHours = 5;
+    if (isSD) {
+      if (state.sdRatio === "1:5:5") sdFeedHours = state.kitchenTemp === "cool" ? 8 : (state.kitchenTemp === "warm" ? 4.5 : 6);
+      else if (state.sdRatio === "1:3:3") sdFeedHours = state.kitchenTemp === "cool" ? 6.5 : (state.kitchenTemp === "warm" ? 3.5 : 5);
+      else sdFeedHours = state.kitchenTemp === "cool" ? 5 : (state.kitchenTemp === "warm" ? 2.5 : 4);
+    }
+    const sdFeedMin = Math.round(sdFeedHours * 60);
+    const prefMin = hasPref ? 10 * 60 : 0;
+
+    const tEndBake = new Date(targetDt.getTime());
+    const tStartBake = addMinutes(tEndBake, -bakeMin);
+    const tStartPreheat = addMinutes(tStartBake, -preheatMin);
+    const tStartProof = addMinutes(tStartBake, -proofMin);
+    const tStartShape = addMinutes(tStartProof, -shapeMin);
+    const tStartCold = state.schedule === "overnight" ? addMinutes(tStartShape, -coldMin) : tStartShape;
+    const tStartBulk = addMinutes(tStartCold, -bulkMin);
+    const tStartMix = addMinutes(tStartBulk, -mixMin);
+    const tStartPre = addMinutes(tStartMix, -Math.max(sdFeedMin, prefMin));
+
+    if (tStartPre.getTime() < Date.now() - 5 * 60000 && tStartMix.getTime() < Date.now()) {
+      warnings.push({ type: "warn", text: `Die berechnete Startzeit (${fmtDateTime(tStartMix)}) liegt in der Vergangenheit. Bitte Zielzeit nach hinten verschieben.` });
+    }
+
+    // Kneading instruction
+    let kneadText = "";
+    if (state.knead === "machine") {
+      kneadText = speltPct > 0
+        ? "In der Küchenmaschine 3 Min. auf Stufe 1 mischen, dann max. 4–5 Min. auf Stufe 2 kneten (Dinkel schonend behandeln)."
+        : "In der Küchenmaschine 3–4 Min. auf Stufe 1 vermengen, dann 6–8 Min. auf Stufe 2 zu einem glatten Teig kneten.";
+    } else if (state.knead === "hand") {
+      kneadText = "Von Hand ca. 8–10 Min. kräftig kneten, bis der Teig glatt und elastisch ist.";
+    } else {
+      kneadText = "Alle Zutaten nur grob zu einem homogenen Teig verrühren (kein langes Kneten). Während der Stockgare 3× im Abstand von 30 Min. dehnen & falten.";
+    }
+
+    // Baking instruction
+    let bakeDetail = "";
+    if (state.bake === "dutch") {
+      const lidOn = Math.round(bakeMin * 0.6);
+      const lidOff = bakeMin - lidOn;
+      bakeDetail = `Gusseisentopf (${state.dutchCm} cm) ${preheatMin} Min. mit Deckel bei ${bakeTemp} °C vorheizen. Teig mit Backpapier einsetzen, ${lidOn} Min. mit Deckel backen, dann Deckel abnehmen und ${lidOff} Min. bei ${Math.max(200, bakeTemp - 20)} °C offen fertig backen.`;
+    } else if (state.bake === "stone") {
+      bakeDetail = `Pizzastein/Backstahl ${preheatMin} Min. bei ${bakeTemp} °C aufheizen. ${state.oven === "pizza" ? "Im Pizzaofen ca. 60–120 Sek. backen und einmal drehen." : `Einschießen, mit heißem Wasser schwaden und ${bakeMin} Min. backen.`}`;
+    } else if (state.bake === "tin") {
+      bakeDetail = `Teig in die gefettete Kastenform geben und bei ${bakeTemp} °C ca. ${bakeMin} Min. backen (ggf. erste 10 Min. mit Dampf).`;
+    } else {
+      bakeDetail = `Backofen auf ${bakeTemp} °C vorheizen. Teig auf Backpapier aufs Blech setzen, mit Dampf (Tasse heißes Wasser auf Ofenboden) ${bakeMin} Min. backen.`;
+    }
+
+    const timeline = [];
+    if (isSD) {
+      const ratioN = Number(state.sdRatio.split(":")[1]) || 5;
+      const keepRest = 25;
+      const totalFeedNeeded = roundedSdFlour + roundedSdWater + keepRest;
+      const unit = totalFeedNeeded / (1 + ratioN * 2);
+      const seedAmt = Math.max(5, Math.round(unit));
+      const feedF = Math.round(seedAmt * ratioN);
+      const feedW = Math.round(seedAmt * ratioN * ((Number(state.sdHyd) || 100) / 100));
+      const feedTotal = seedAmt + feedF + feedW;
+      timeline.push({
+        time: addMinutes(tStartMix, -sdFeedMin),
+        title: `Anstellgut füttern (${state.sdRatio})`,
+        body: `${seedAmt} g Anstellgut mit ${feedF} g ${state.leaven === "sd_rye" ? "Roggenmehl" : "Weizenmehl"} und ${feedW} g Wasser verrühren (ergibt ${feedTotal} g). Bei ${tempLabel} ca. ${fmt(sdFeedHours, 1)} Std. reifen lassen. Davon ${roundedSdFlour + roundedSdWater} g nutzen; Rest (${Math.max(0, feedTotal - (roundedSdFlour + roundedSdWater))} g) bleibt im Glas.`,
+        cue: "Reif wenn: Volumen deutlich vergrößert, viele Bläschen, frisch-säuerlicher Geruch."
+      });
+    }
+    if (hasPref) {
+      timeline.push({
+        time: addMinutes(tStartMix, -prefMin),
+        title: `Vorteig ansetzen (${state.preferment === "poolish" ? "Poolish" : "Biga"})`,
+        body: `${roundedPrefFlour} g Mehl, ${roundedPrefWater} g Wasser und ${fmt(prefYeast, 1)} g Frischhefe klümpchenfrei verrühren. Abgedeckt ca. 10 Std. bei Zimmertemperatur reifen lassen.`,
+        cue: "Reif wenn: Oberfläche voller Blasen (Poolish) bzw. leicht aufgegangen & aromatisch (Biga)."
+      });
+    }
+    if (state.kochEnabled) {
+      timeline.push({
+        time: addMinutes(tStartMix, -60),
+        title: "Kochstück / Brühstück vorbereiten",
+        body: `${kochSeedsG} g ${state.kochType} mit ${kochWaterG} g kochendem Wasser übergießen und mindestens 45–60 Min. abkühlen/quellen lassen.`,
+        cue: "Erst handwarm oder abgekühlt in den Teig einarbeiten."
+      });
+    }
+
+    timeline.push({
+      time: tStartMix,
+      title: "Teig mischen & kneten",
+      body: `Alle Hauptteig-Zutaten (inkl. ${isSD ? "reifem Anstellgut" : ""}${hasPref ? (isSD ? " und Vorteig" : "Vorteig") : ""}${!isSD && !hasPref ? "Hefe" : ""}) vermengen. ${kneadText}${state.kochEnabled ? " Das abgekühlte Kochstück zum Schluss kurz unterkneten." : ""}`,
+      cue: "Fenstertest (bei Weizen): Dünn ausgezogener Teig reißt nicht sofort."
+    });
+
+    timeline.push({
+      time: tStartBulk,
+      title: "Stockgare (erste Ruhezeit)",
+      body: `Abgedeckt ca. ${bulkMin} Min. bei ${tempLabel} ruhen lassen. Optional alle 30 Min. einmal dehnen & falten für mehr Stand.`,
+      cue: "Reif wenn: Sichtbar aufgegangen, luftig und erste Bläschen am Rand."
+    });
+
+    if (state.schedule === "overnight") {
+      timeline.push({
+        time: tStartCold,
+        title: `Kalte Gare im Kühlschrank (${state.coldHours} Std.)`,
+        body: `Teig luftdicht abgedeckt (Dose mit Deckel oder geölte Schüssel) in den Kühlschrank (4–6 °C) stellen.`,
+        cue: "Am Backtag 30–45 Min. vor dem Formen etwas akklimatisieren lassen."
+      });
+    }
+
+    timeline.push({
+      time: tStartShape,
+      title: state.module === "brot" ? "Formen" : "Teilen & Formen",
+      body: state.module === "brot"
+        ? `Laib straff formen und mit dem Schluss nach oben in ${state.vessel === "banneton" ? "das bemehlte Gärkörbchen" : (state.vessel === "tin" ? "die Kastenform" : "die mit bemehltem Geschirrtuch ausgelegte Schüssel/Sieb")} legen.`
+        : `Teig in ${state.module === "focaccia" ? "das geölte Blech ziehen" : `${state.count} Stücke à ca. ${state.pieceWeight} g teilen und rund/lang wirken`}.`,
+      cue: "Oberfläche sollte glatt gespannt sein."
+    });
+
+    timeline.push({
+      time: tStartProof,
+      title: "Stückgare & Ofen vorheizen",
+      body: `Abgedeckt ca. ${proofMin} Min. gehen lassen. Rechtzeitig (${fmtDateTime(tStartPreheat)}, ca. ${preheatMin} Min. vor dem Backen) den Ofen auf ${bakeTemp} °C vorheizen.`,
+      cue: "Fingerprobe: Delle federt langsam zurück = bereit zum Backen!"
+    });
+
+    timeline.push({
+      time: tStartBake,
+      title: `Backen (${bakeTemp} °C, ca. ${bakeMin} Min.)`,
+      body: bakeDetail,
+      cue: state.module === "brot" ? "Klopftest: Unterseite muss hohl klingen." : "Goldbraune Kruste."
+    });
+
+    timeline.push({
+      time: tEndBake,
+      title: "Auskühlen lassen",
+      body: "Auf einem Kuchengitter mindestens 30–60 Min. (Brot) bzw. 10 Min. (Brötchen/Baguette) auskühlen lassen.",
+      cue: "Brot nicht zu heiß anschneiden, sonst wirkt die Krume klitschig."
+    });
+
+    const variantObj = mod.variants.find(v => v.id === state.variant) || mod.variants[0];
+    const title = `${mod.name}: ${variantObj.name}`;
+    const yieldStr = state.module === "brot"
+      ? `1 Laib à ca. ${targetWeight} g`
+      : state.module === "focaccia"
+        ? `1 Blech (${state.focMode === "manual" ? targetWeight + " g" : state.focW + "×" + state.focL + " cm, ca. " + targetWeight + " g"})`
+        : `${state.count} Stück à ca. ${state.pieceWeight} g (gesamt ${targetWeight} g)`;
+
+    return {
+      title,
+      category: mod.category,
+      yieldStr,
+      targetWeight,
+      totalFlour: Math.round(totalFlour),
+      hydration: H,
+      saltPct: S,
+      ryePct,
+      wholePct,
+      yeastG,
+      yeastFreshPct,
+      isDry,
+      isSD,
+      isCombo,
+      sdFlour: roundedSdFlour,
+      sdWater: roundedSdWater,
+      prefFlour: roundedPrefFlour,
+      prefWater: roundedPrefWater,
+      prefYeast,
+      flourBreakdown,
+      mainWater: waterOnlyG,
+      milkG,
+      saltG,
+      fatG,
+      sweetG,
+      spiceTsp,
+      spiceText,
+      vinegarTsp,
+      kochSeedsG,
+      kochWaterG,
+      warnings,
+      timeline,
+      preheatMin,
+      bakeMin,
+      bakeTemp,
+      prepMin: mixMin + shapeMin,
+      riseTotalMin: bulkMin + proofMin + coldMin,
+      tempLabel,
+      tStartPreheat,
+      tStartBake,
+      tStartMix,
+      tStartCold
+    };
+  }
+
+  // ===================== RENDER GENERATOR =====================
+  function renderBakeryModules() {
+    const grid = $("bakery-grid");
+    grid.innerHTML = "";
+    Object.entries(BAKERY_MODULES).forEach(([key, mod]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bakery-btn" + (state.module === key ? " active" : "");
+      btn.innerHTML = `<strong>${escHtml(mod.name)}</strong><span>${escHtml(mod.sub)}</span>`;
+      btn.onclick = () => {
+        if (state.module !== key) {
+          activeMixId = null;
+          previousFlours = null;
+        }
+        state.module = key;
+        state.variant = mod.variants[0].id;
+        state.hydration = mod.defaultHyd[state.level] || 65;
+        state.saltPct = mod.defaultSalt;
+        if (key === "brot") { state.brotWeight = 900; }
+        else if (key === "focaccia") { state.focMode = "30x40"; state.focW = 30; state.focL = 40; }
+        else { state.count = mod.defaultCount; state.pieceWeight = mod.defaultPiece; }
+        syncControlsToState();
+        updateAll();
+      };
+      grid.appendChild(btn);
+    });
+
+    const vWrap = $("variant-chips");
+    vWrap.innerHTML = "";
+    BAKERY_MODULES[state.module].variants.forEach(v => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip chip-sm" + (state.variant === v.id ? " active" : "");
+      b.textContent = v.name;
+      b.onclick = () => {
+        state.variant = v.id;
+        if (v.id === "overnight") { state.schedule = "overnight"; state.coldHours = 12; }
+        if (v.id === "vorteig" && state.preferment === "none") state.preferment = "poolish";
+        if (v.id === "topf") state.bake = "dutch";
+        if (v.id === "kasten") { state.bake = "tin"; state.vessel = "tin"; }
+        syncControlsToState();
+        updateAll();
+      };
+      vWrap.appendChild(b);
+    });
+  }
+
+  function cloneFlours(arr) {
+    return (arr || []).map(f => ({ id: f.id, pct: Number(f.pct) || 0 }));
+  }
+
+  function loadCustomMixes() {
+    const raw = loadLS(LS_CUSTOM_MIXES, []);
+    return Array.isArray(raw) ? raw : [];
+  }
+
+  function mixLabelText(flours) {
+    return (flours || []).map(f => `${Math.round(Number(f.pct) || 0)} % ${flourInfo(f.id).name}`).join(" · ");
+  }
+
+  function clearActiveMix() {
+    if (activeMixId !== null || previousFlours !== null) {
+      activeMixId = null;
+      previousFlours = null;
+      updateMixPresetStates();
+    }
+  }
+
+  function updateMixPresetStates() {
+    const lbl = $("mix-preset-label");
+    if (lbl) {
+      const modName = BAKERY_MODULES[state.module]?.name || state.module;
+      lbl.textContent = activeMixId && previousFlours
+        ? `Schnellvorlagen (für ${modName}) · nochmal klicken = zurück`
+        : `Schnellvorlagen (für ${modName})`;
+    }
+    document.querySelectorAll("#mix-preset-chips [data-mix-id]").forEach(el => {
+      el.classList.toggle("active", el.dataset.mixId === activeMixId);
+    });
+  }
+
+  function toggleMixPreset(mix) {
+    if (activeMixId === mix.id) {
+      if (previousFlours && previousFlours.length) {
+        state.flours = cloneFlours(previousFlours);
+        activeMixId = null;
+        previousFlours = null;
+        renderFlourRows();
+        updateMixPresetStates();
+        updateAll();
+        showToast("Vorherige Mehlmischung wiederhergestellt.");
+      } else {
+        activeMixId = null;
+        previousFlours = null;
+        updateMixPresetStates();
+        showToast("Vorlage abgewählt (Mischung bleibt erhalten).");
+      }
+      return;
+    }
+
+    if (!activeMixId) {
+      previousFlours = cloneFlours(state.flours);
+    }
+    state.flours = cloneFlours(mix.flours);
+    activeMixId = mix.id;
+    renderFlourRows();
+    updateMixPresetStates();
+    updateAll();
+    showToast(`Mix „${mix.name}“ geladen (nochmal klicken zum Zurücksetzen).`);
+  }
+
+  function renderMixPresets() {
+    const wrap = $("mix-preset-chips");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+
+    const fixed = MEHL_MIXE.filter(m => Array.isArray(m.modules) && m.modules.includes(state.module));
+    const custom = loadCustomMixes().filter(m =>
+      m && m.id && m.name && Array.isArray(m.modules) && m.modules.includes(state.module) &&
+      Array.isArray(m.flours) && m.flours.length > 0
+    );
+
+    const makeChip = (mix, isCustom) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip chip-sm" + (isCustom ? " chip-mix-custom" : "") + (mix.id === activeMixId ? " active" : "");
+      btn.dataset.mixId = mix.id;
+      btn.title = `${mixLabelText(mix.flours)} — Klick lädt, nochmaliges Klicken setzt zurück`;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = mix.name;
+      btn.appendChild(nameSpan);
+
+      if (isCustom) {
+        const delSpan = document.createElement("span");
+        delSpan.className = "chip-del-x";
+        delSpan.setAttribute("role", "button");
+        delSpan.setAttribute("tabindex", "0");
+        delSpan.setAttribute("aria-label", `Mix ${mix.name} löschen`);
+        delSpan.title = "Eigenen Mix löschen";
+        delSpan.textContent = "×";
+        const triggerDel = (ev) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          openModal({
+            title: "Mehl-Mix löschen?",
+            msg: `Möchtest du den eigenen Mix „${mix.name}“ entfernen?`,
+            confirmText: "Löschen",
+            onConfirm: () => {
+              const next = loadCustomMixes().filter(x => x.id !== mix.id);
+              saveLS(LS_CUSTOM_MIXES, next);
+              if (activeMixId === mix.id) {
+                activeMixId = null;
+                previousFlours = null;
+              }
+              renderMixPresets();
+              showToast(`Mix „${mix.name}“ gelöscht.`);
+            }
+          });
+        };
+        delSpan.onclick = triggerDel;
+        delSpan.onkeydown = (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") triggerDel(ev);
+        };
+        btn.appendChild(delSpan);
+      }
+
+      btn.onclick = () => toggleMixPreset(mix);
+      return btn;
+    };
+
+    fixed.forEach(m => wrap.appendChild(makeChip(m, false)));
+    custom.forEach(m => wrap.appendChild(makeChip(m, true)));
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "chip chip-sm chip-add-mix";
+    addBtn.textContent = "+ Mix speichern";
+    addBtn.title = "Aktuelle Mehlmischung als Schnellvorlage für dieses Gebäck speichern";
+    addBtn.onclick = () => {
+      const sumPct = state.flours.reduce((a, f) => a + (Number(f.pct) || 0), 0);
+      if (sumPct <= 0) {
+        showToast("Bitte zuerst gültige Mehlanteile eingeben.");
+        return;
+      }
+      if (Math.abs(sumPct - 100) > 0.1) {
+        showToast("Bitte erst auf 100 % ausgleichen (Auto-Balance).");
+        return;
+      }
+      const modName = BAKERY_MODULES[state.module]?.name || "Teig";
+      openModal({
+        title: "Mehl-Mix speichern",
+        msg: `Wird für „${modName}“ gespeichert (${mixLabelText(state.flours)}). Lokal gespeichert — über das Backup auf andere Geräte übertragbar.`,
+        inputValue: `${modName}-Mix`,
+        confirmText: "Speichern",
+        onConfirm: (val) => {
+          if (!val) return;
+          const mixes = loadCustomMixes();
+          const newMix = {
+            id: "cmix_" + Date.now(),
+            name: val,
+            modules: [state.module],
+            flours: cloneFlours(state.flours)
+          };
+          mixes.push(newMix);
+          saveLS(LS_CUSTOM_MIXES, mixes);
+          activeMixId = newMix.id;
+          previousFlours = null;
+          renderMixPresets();
+          showToast(`Mix „${val}“ für ${modName} gespeichert.`);
+        }
+      });
+    };
+    wrap.appendChild(addBtn);
+
+    updateMixPresetStates();
+  }
+
+  function renderFlourRows() {
+    const wrap = $("flour-rows");
+    wrap.innerHTML = "";
+    state.flours.forEach((f, idx) => {
+      const row = document.createElement("div");
+      row.className = "flour-row";
+
+      const sel = document.createElement("select");
+      FLOUR_TYPES.forEach(ft => {
+        const opt = document.createElement("option");
+        opt.value = ft.id;
+        opt.textContent = ft.name;
+        if (ft.id === f.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => { state.flours[idx].id = sel.value; clearActiveMix(); updateAll(); };
+
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = 0;
+      inp.max = 100;
+      inp.step = 5;
+      inp.value = f.pct;
+      inp.oninput = () => { state.flours[idx].pct = Number(inp.value) || 0; clearActiveMix(); updateAll(); };
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn btn-sm btn-danger";
+      del.textContent = "×";
+      del.disabled = state.flours.length <= 1;
+      del.onclick = () => {
+        if (state.flours.length > 1) {
+          state.flours.splice(idx, 1);
+          clearActiveMix();
+          renderFlourRows();
+          updateAll();
+        }
+      };
+
+      row.append(sel, inp, del);
+      wrap.appendChild(row);
+    });
+
+    $("btn-add-flour").disabled = state.flours.length >= 5;
+  }
+
+  function syncControlsToState() {
+    renderBakeryModules();
+
+    $("qty-brot").classList.toggle("hidden", state.module !== "brot");
+    $("qty-pieces").classList.toggle("hidden", state.module === "brot" || state.module === "focaccia");
+    $("qty-focaccia").classList.toggle("hidden", state.module !== "focaccia");
+    $("foc-dims").classList.toggle("hidden", state.focMode === "manual");
+    $("foc-manual").classList.toggle("hidden", state.focMode !== "manual");
+
+    $("inp-brot-weight").value = state.brotWeight;
+    $("inp-count").value = state.count;
+    $("inp-piece-weight").value = state.pieceWeight;
+    $("inp-foc-w").value = state.focW;
+    $("inp-foc-l").value = state.focL;
+    $("inp-foc-weight").value = state.focWeight;
+
+    document.querySelectorAll("#leaven-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.leaven === state.leaven));
+    const isSD = ["sd_wheat", "sd_rye", "combo"].includes(state.leaven);
+    $("sd-settings").classList.toggle("hidden", !isSD);
+    $("combo-yeast-wrap").classList.toggle("hidden", state.leaven !== "combo");
+    $("inp-sd-pct").value = state.sdPct;
+    $("inp-sd-hyd").value = state.sdHyd;
+    $("inp-sd-ratio").value = state.sdRatio;
+    $("inp-combo-yeast").value = state.comboYeastPct;
+
+    document.querySelectorAll("#preferment-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.pref === state.preferment));
+    $("pref-settings").classList.toggle("hidden", state.preferment === "none");
+    $("pref-hyd-wrap").classList.toggle("hidden", state.preferment === "poolish");
+    $("inp-pref-pct").value = state.prefPct;
+    $("inp-pref-hyd").value = state.prefHyd;
+
+    renderMixPresets();
+    renderFlourRows();
+
+    document.querySelectorAll("#level-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.level === state.level));
+    $("inp-hydration").value = state.hydration;
+    $("hyd-readout").textContent = state.hydration + " %";
+    $("hydration-badge").textContent = state.hydration + " %";
+
+    $("inp-salt").value = state.saltPct;
+    $("salt-readout").textContent = fmt(state.saltPct, 1) + " %";
+
+    $("chk-koch").checked = state.kochEnabled;
+    $("koch-settings").classList.toggle("hidden", !state.kochEnabled);
+    $("inp-koch-type").value = state.kochType;
+    $("inp-koch-pct").value = state.kochPct;
+    $("inp-koch-ratio").value = state.kochRatio;
+
+    $("chk-fat").checked = state.fatEnabled;
+    $("fat-settings").classList.toggle("hidden", !state.fatEnabled);
+    $("inp-fat-type").value = state.fatType;
+    $("inp-fat-pct").value = state.fatPct;
+
+    $("chk-sweet").checked = state.sweetEnabled;
+    $("sweet-settings").classList.toggle("hidden", !state.sweetEnabled);
+    $("inp-sweet-type").value = state.sweetType;
+    $("inp-sweet-pct").value = state.sweetPct;
+
+    $("chk-milk").checked = state.milkEnabled;
+    $("milk-settings").classList.toggle("hidden", !state.milkEnabled);
+    document.querySelectorAll("#milk-chips .chip").forEach(c => c.classList.toggle("active", Number(c.dataset.milk) === Number(state.milkShare)));
+
+    $("chk-spice").checked = !!state.spiceEnabled;
+    $("spice-settings").classList.toggle("hidden", !state.spiceEnabled);
+    $("inp-spice-tsp").value = state.spiceTspPerKg ?? 1;
+    $("inp-spice-label").value = state.spiceLabel ?? "Brotgewürz (Kümmel, Fenchel, Koriander, Anis)";
+
+    $("chk-vinegar").checked = !!state.vinegarEnabled;
+    $("vinegar-settings").classList.toggle("hidden", !state.vinegarEnabled);
+    $("inp-vinegar-tsp").value = state.vinegarTspPerKg ?? 1;
+
+    $("inp-knead").value = state.knead;
+    $("inp-vessel").value = state.vessel;
+    $("inp-bake").value = state.bake;
+    $("inp-oven").value = state.oven;
+    $("dutch-settings").classList.toggle("hidden", state.bake !== "dutch");
+    $("home-oven-settings").classList.toggle("hidden", state.oven !== "home");
+    $("inp-dutch-cm").value = state.dutchCm;
+    $("inp-dutch-h").value = state.dutchHeightCm ?? 12;
+    $("inp-dutch-max").value = state.dutchMax;
+    $("inp-oven-max").value = state.ovenMax;
+    $("pinsa-parbake-wrap").classList.toggle("hidden", state.module !== "pinsa");
+    $("chk-pinsa-parbake").checked = state.pinsaParbake;
+
+    document.querySelectorAll("#temp-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.temp === state.kitchenTemp));
+    document.querySelectorAll("#schedule-chips .chip").forEach(c => c.classList.toggle("active", c.dataset.sched === state.schedule));
+    $("cold-hours-wrap").classList.toggle("hidden", state.schedule !== "overnight");
+    $("inp-cold-h").value = state.coldHours;
+    $("cold-readout").textContent = state.coldHours + " h";
+    $("inp-target-dt").value = state.targetDt;
+  }
+
+  function buildRecipeKeeperText(r) {
+    const lines = [];
+    lines.push(`Titel: ${r.title}`);
+    lines.push(`Ergibt: ${r.yieldStr}`);
+    lines.push(`Kategorie: ${r.category}`);
+    lines.push(`Vorbereitungszeit: ${r.prepMin} Min.`);
+    lines.push(`Gehzeit: ca. ${fmt(r.riseTotalMin / 60, 1)} Std.`);
+    lines.push(`Backzeit: ${r.bakeMin} Min. (bei ${r.bakeTemp} °C)`);
+    lines.push("");
+    lines.push("Zutaten:");
+    if (r.isSD) {
+      lines.push(`- Anstellgut (${state.leaven === "sd_rye" ? "Roggen" : "Weizen"}): ${r.sdFlour + r.sdWater} g (${r.sdFlour} g Mehl / ${r.sdWater} g Wasser)`);
+    }
+    if (state.preferment !== "none") {
+      lines.push(`- Vorteig (${state.preferment === "poolish" ? "Poolish" : "Biga"}): ${r.prefFlour} g Mehl, ${r.prefWater} g Wasser, ${fmt(r.prefYeast, 1)} g Frischhefe`);
+    }
+    if (state.kochEnabled) {
+      lines.push(`- Kochstück: ${r.kochSeedsG} g ${state.kochType}, ${r.kochWaterG} g kochendes Wasser`);
+    }
+    r.flourBreakdown.forEach(f => lines.push(`${f.amt} g ${f.name}`));
+    if (r.mainWater > 0) lines.push(`${r.mainWater} g Wasser`);
+    if (r.milkG > 0) lines.push(`${r.milkG} g Milch`);
+    if (r.yeastG > 0) lines.push(`${fmtWeight(r.yeastG)} ${r.isDry ? "Trockenhefe" : "frische Hefe"}`);
+    lines.push(`${r.saltG} g Salz`);
+    if (r.fatG > 0) lines.push(`${r.fatG} g ${state.fatType}`);
+    if (r.sweetG > 0) lines.push(`${r.sweetG} g ${state.sweetType}`);
+    if (r.spiceTsp > 0) lines.push(`${fmt(r.spiceTsp, 2).replace(/,00$/, "")} TL ${r.spiceText}`);
+    if (r.vinegarTsp > 0) lines.push(`${fmt(r.vinegarTsp, 2).replace(/,00$/, "")} TL Apfelessig`);
+
+    lines.push("");
+    lines.push("Zubereitung:");
+    r.timeline.forEach((step, i) => {
+      lines.push(`${i + 1}. (${fmtDateTime(step.time)}) ${step.title}: ${step.body}`);
+    });
+
+    lines.push("");
+    lines.push("Notizen:");
+    lines.push(`- Bäckerprozente: Mehl 100 %, effektive Hydration ${r.hydration} %, Salz ${fmt(r.saltPct, 1)} %${r.yeastG > 0 ? ", Hefe " + fmt(r.yeastFreshPct, 2) + " % (Frischhefe-Basis)" : ""}`);
+    if (state.kochEnabled) lines.push(`- Kochstück zusätzlich: ${r.kochSeedsG} g Saaten + ${r.kochWaterG} g Quellwasser`);
+    lines.push(`- Equipment: ${state.bake === "dutch" ? "Gusseisentopf " + state.dutchCm + " cm (max. " + state.dutchMax + " °C)" : state.bake === "stone" ? "Pizzastein/Backstahl" : state.bake === "tin" ? "Kastenform" : "Backblech"}, Küche ${r.tempLabel}`);
+    return lines.join("\n");
+  }
+
+  function updateAll() {
+    const sumPct = state.flours.reduce((a, f) => a + (Number(f.pct) || 0), 0);
+    $("flour-sum-val").textContent = Math.round(sumPct) + " %";
+    $("flour-sum-val").style.color = Math.abs(sumPct - 100) < 0.1 ? "var(--sage)" : "var(--danger)";
+
+    // Flour hints & recommended hydration
+    const fHints = $("flour-hints");
+    fHints.innerHTML = "";
+    const extraWater = state.flours.reduce((a, f) => a + flourInfo(f.id).waterAdj * ((Number(f.pct) || 0) / Math.max(1, sumPct)), 0);
+    if (extraWater >= 2) {
+      const rec = Math.min(85, Math.round(BAKERY_MODULES[state.module].defaultHyd[state.level] + extraWater));
+      const div = document.createElement("div");
+      div.className = "alert alert-info";
+      div.innerHTML = `<div>Vollkorn-/Roggen-/Spezialmehl erkannt (+${Math.round(extraWater)} % Wasserbedarf). <button type="button" class="btn btn-sm" id="btn-apply-rec-hyd">Empfohlene Hydration (${rec} %) übernehmen</button></div>`;
+      fHints.appendChild(div);
+      $("btn-apply-rec-hyd").onclick = () => {
+        state.hydration = rec;
+        syncControlsToState();
+        updateAll();
+      };
+    }
+
+    const r = computeRecipe();
+    lastRecipe = r;
+
+    $("total-weight-badge").textContent = r.targetWeight + " g Teig";
+
+    // BP Summary
+    const bpTiles = [
+      { v: r.targetWeight + " g", l: "Gesamt" },
+      { v: r.totalFlour + " g", l: "Mehl 100 %" },
+      { v: r.hydration + " %", l: "Hydration" },
+      { v: fmt(r.saltPct, 1) + " %", l: "Salz" }
+    ];
+    if (r.isSD) bpTiles.push({ v: state.sdPct + " %", l: "Anstellgut" });
+    else bpTiles.push({ v: fmt(r.yeastFreshPct, 2) + " %", l: "Hefe (Frisch)" });
+    if (r.kochWaterG > 0) bpTiles.push({ v: r.kochWaterG + " g", l: "Quellwasser" });
+    if (r.wholePct > 0) bpTiles.push({ v: fmt(r.wholePct, 0) + " %", l: "Vollkorn" });
+    if (r.ryePct > 0) bpTiles.push({ v: fmt(r.ryePct, 0) + " %", l: "Roggen" });
+
+    $("bp-summary").innerHTML = bpTiles.map(t => `<div class="bp-tile"><span class="val">${escHtml(t.v)}</span><span class="lbl">${escHtml(t.l)}</span></div>`).join("");
+
+    // Warnings
+    $("recipe-warnings").innerHTML = r.warnings.map(w => `<div class="alert alert-${w.type === "danger" ? "danger" : w.type === "warn" ? "warn" : "info"}">${escHtml(w.text)}</div>`).join("");
+
+    // Structured view
+    $("out-title").textContent = r.title;
+    $("out-meta").textContent = `${r.yieldStr} · Vorbereitung ca. ${r.prepMin} Min. · Backen ${r.bakeMin} Min. bei ${r.bakeTemp} °C`;
+
+    let ingHtml = "";
+    if (r.isSD) {
+      ingHtml += `<div class="ing-group"><h4>Sauerteig (${state.leaven === "sd_rye" ? "Roggen" : "Weizen"})</h4><ul class="ing-list"><li><span>Reifes Anstellgut (${r.sdFlour} g Mehl / ${r.sdWater} g Wasser)</span><span class="amt">${r.sdFlour + r.sdWater} g</span></li></ul></div>`;
+    }
+    if (state.preferment !== "none") {
+      ingHtml += `<div class="ing-group"><h4>Vorteig (${state.preferment === "poolish" ? "Poolish" : "Biga"})</h4><ul class="ing-list">
+        <li><span>Mehl</span><span class="amt">${r.prefFlour} g</span></li>
+        <li><span>Wasser</span><span class="amt">${r.prefWater} g</span></li>
+        <li><span>Frische Hefe</span><span class="amt">${fmt(r.prefYeast, 1)} g</span></li>
+      </ul></div>`;
+    }
+    if (state.kochEnabled) {
+      ingHtml += `<div class="ing-group"><h4>Kochstück (zusätzlich)</h4><ul class="ing-list">
+        <li><span>${escHtml(state.kochType)}</span><span class="amt">${r.kochSeedsG} g</span></li>
+        <li><span>Kochendes Quellwasser</span><span class="amt">${r.kochWaterG} g</span></li>
+      </ul></div>`;
+    }
+    ingHtml += `<div class="ing-group"><h4>Hauptteig</h4><ul class="ing-list">`;
+    r.flourBreakdown.forEach(f => { ingHtml += `<li><span>${escHtml(f.name)}</span><span class="amt">${f.amt} g</span></li>`; });
+    if (r.mainWater > 0) ingHtml += `<li><span>Wasser</span><span class="amt">${r.mainWater} g</span></li>`;
+    if (r.milkG > 0) ingHtml += `<li><span>Milch</span><span class="amt">${r.milkG} g</span></li>`;
+    if (r.yeastG > 0) {
+      const hint = r.yeastG < 1 ? " (ca. erbsen-/reiskorngroß)" : "";
+      ingHtml += `<li><span>${r.isDry ? "Trockenhefe" : "Frische Hefe"}${hint}</span><span class="amt">${fmtWeight(r.yeastG)}</span></li>`;
+    }
+    ingHtml += `<li><span>Salz</span><span class="amt">${r.saltG} g</span></li>`;
+    if (r.fatG > 0) ingHtml += `<li><span>${escHtml(state.fatType)}</span><span class="amt">${r.fatG} g</span></li>`;
+    if (r.sweetG > 0) ingHtml += `<li><span>${escHtml(state.sweetType)}</span><span class="amt">${r.sweetG} g</span></li>`;
+    if (r.spiceTsp > 0) ingHtml += `<li><span>${escHtml(r.spiceText)}</span><span class="amt">${fmt(r.spiceTsp, 2).replace(/,00$/, "")} TL</span></li>`;
+    if (r.vinegarTsp > 0) ingHtml += `<li><span>Apfelessig</span><span class="amt">${fmt(r.vinegarTsp, 2).replace(/,00$/, "")} TL</span></li>`;
+    ingHtml += `</ul></div>`;
+    $("out-ingredients").innerHTML = ingHtml;
+
+    $("out-timeline").innerHTML = r.timeline.map(st => `
+      <div class="tl-item">
+        <span class="tl-dot"></span>
+        <div class="tl-time">${escHtml(fmtDateTime(st.time))}</div>
+        <div class="tl-title">${escHtml(st.title)}</div>
+        <p class="tl-body">${escHtml(st.body)}</p>
+        ${st.cue ? `<span class="tl-cue">${escHtml(st.cue)}</span>` : ""}
+      </div>
+    `).join("");
+
+        if ($("dutch-vol-hint")) {
+      const diamCm = Number(state.dutchCm) || 26;
+      const hCm = Number(state.dutchHeightCm) || 12;
+      const volL = (Math.PI * Math.pow(diamCm / 2, 2) * hCm) / 1000;
+      const maxDoughG = Math.round(volL * 320);
+      $("dutch-vol-hint").textContent = `Ca. ${fmt(volL, 1)} L Nutzvolumen · Richtwert für Ofentrieb: bis ca. ${maxDoughG} g Teig (aktuell ${r.targetWeight} g).`;
+    }
+    $("out-rk-text").value = buildRecipeKeeperText(r);
+  }
+
+  function renderQuickTimeButtons() {
+    const wrap = $("quick-time-chips");
+    wrap.innerHTML = "";
+    const now = new Date();
+    const presets = [
+      { lbl: "Heute Abend 18:00", d: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18, 0) },
+      { lbl: "Morgen früh 08:30", d: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 30) },
+      { lbl: "Morgen Abend 18:30", d: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 18, 30) },
+      { lbl: "Übermorgen Abend 18:30", d: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 18, 30) }
+    ];
+    presets.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip chip-sm";
+      b.textContent = p.lbl;
+      b.onclick = () => {
+        state.targetDt = toLocalInputVal(p.d);
+        $("inp-target-dt").value = state.targetDt;
+        updateAll();
+      };
+      wrap.appendChild(b);
+    });
+  }
+
+  // ===================== EXPORTS =====================
+  function exportICS() {
+    if (!lastRecipe) return;
+    const pad = n => String(n).padStart(2, "0");
+    const icsDate = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Teigwerk//Backplan//DE"];
+    lastRecipe.timeline.forEach((st, idx) => {
+      lines.push("BEGIN:VEVENT");
+      lines.push(`UID:teigwerk-${Date.now()}-${idx}@local`);
+      lines.push(`DTSTAMP:${icsDate(new Date())}`);
+      lines.push(`DTSTART:${icsDate(st.time)}`);
+      lines.push(`DTEND:${icsDate(addMinutes(st.time, 20))}`);
+      lines.push(`SUMMARY:${lastRecipe.title} — ${st.title}`);
+      lines.push(`DESCRIPTION:${st.body.replace(/\n/g, " ")}`);
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "teigwerk-backplan.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Kalender-Datei (.ics) heruntergeladen.");
+  }
+
+  function buildImagePrompt(r) {
+    const flours = r.flourBreakdown.map(f => f.name).join(", ");
+    const vessel = state.bake === "dutch" ? `in einem schwarzen gusseisernen Topf (${state.dutchCm} cm Durchmesser)` :
+      state.bake === "stone" ? "auf einem rustikalen Pizzastein" : "auf einem Backblech";
+    return `Authentische Food-Fotografie von frisch gebackenem "${r.title}" (${flours}), ${vessel}, goldbraune knusprige Kruste mit feiner Mehlbestäubung und schönem Ofentrieb, angeschnittene Scheibe zeigt luftige saftige Krume. Warmes Tageslicht auf hellem Holztisch in einer Handwerksbäckerei, geringe Tiefenschärfe, realistisch, kein Text im Bild, 16:9.`;
+  }
+
+  function buildShoppingList(r) {
+    const map = {};
+    const add = (name, g) => {
+      if (g <= 0) return;
+      map[name] = (map[name] || 0) + g;
+    };
+    r.flourBreakdown.forEach(f => add(f.name, f.amt));
+    if (r.prefFlour > 0) add("Mehl für Vorteig", r.prefFlour);
+    if (r.milkG > 0) add("Milch", r.milkG);
+    if (r.yeastG > 0) add(r.isDry ? "Trockenhefe" : "Frische Hefe", r.yeastG);
+    add("Salz", r.saltG);
+    if (r.fatG > 0) add(state.fatType, r.fatG);
+    if (r.sweetG > 0) add(state.sweetType, r.sweetG);
+    if (r.kochSeedsG > 0) add(state.kochType, r.kochSeedsG);
+    const lines = Object.entries(map).map(([k, v]) => `${fmtWeight(v)} ${k}`);
+    if (r.spiceTsp > 0) lines.push(`${fmt(r.spiceTsp, 2).replace(/,00$/, "")} TL ${r.spiceText}`);
+    if (r.vinegarTsp > 0) lines.push(`${fmt(r.vinegarTsp, 2).replace(/,00$/, "")} TL Apfelessig`);
+    return lines.join("\n");
+  }
+
+  // ===================== TAB 2: SAUERTEIG-LAB =====================
+  function updateSdCalc() {
+    const need = Number($("sd-need").value) || 0;
+    const keep = Number($("sd-keep").value) || 0;
+    const ratio = Number($("sd-ratio").value) || 5;
+    const hyd = (Number($("sd-hyd").value) || 100) / 100;
+    const temp = $("sd-temp").value;
+    const buffer = $("sd-buffer").checked ? 1.05 : 1.0;
+
+    const totalNeeded = (need + keep) * buffer;
+    const starterOld = Math.max(5, Math.round(totalNeeded / (1 + ratio + ratio * hyd)));
+    const flour = Math.round(starterOld * ratio);
+    const water = Math.round(starterOld * ratio * hyd);
+    const total = starterOld + flour + water;
+    const rest = total - need;
+
+    let hours = "5–7 Std.";
+    if (ratio >= 10) hours = temp === "cool" ? "10–14 Std." : (temp === "warm" ? "6–8 Std." : "8–10 Std.");
+    else if (ratio >= 5) hours = temp === "cool" ? "7–9 Std." : (temp === "warm" ? "4–5 Std." : "5–7 Std.");
+    else if (ratio >= 3) hours = temp === "cool" ? "6–7 Std." : (temp === "warm" ? "3–4 Std." : "4–5 Std.");
+    else hours = temp === "cool" ? "4–5 Std." : (temp === "warm" ? "2–3 Std." : "3–4 Std.");
+
+    $("sd-calc-out").innerHTML = `
+      <div class="bp-grid" style="margin-bottom:8px;">
+        <div class="bp-tile"><span class="val">${starterOld} g</span><span class="lbl">Anstellgut alt</span></div>
+        <div class="bp-tile"><span class="val">${flour} g</span><span class="lbl">Mehl</span></div>
+        <div class="bp-tile"><span class="val">${water} g</span><span class="lbl">Wasser</span></div>
+        <div class="bp-tile"><span class="val">${total} g</span><span class="lbl">Gesamt</span></div>
+      </div>
+      <div class="muted"><strong>Davon:</strong> ${need} g fürs Rezept · <strong>${Math.max(0, rest)} g Rest fürs Glas</strong></div>
+      <div class="alert alert-sage mt-2" style="margin-bottom:0;">Geschätzte Reifezeit: <strong>${hours}</strong> — reif, wenn Volumen stark vergrößert, viele Bläschen sichtbar und frisch-säuerlicher Geruch.</div>
+    `;
+  }
+
+  function renderSdGuide() {
+    const type = $("sd-guide-type").value;
+    const amt = Math.max(20, Number($("sd-guide-amt").value) || 30);
+    const flourName = type === "rye" ? "Roggenmehl (ideal Vollkorn)" : "Weizenmehl (ideal 1050/Vollkorn)";
+    const progress = loadLS(LS_SD_GUIDE, {});
+
+    const days = [
+      { d: 1, title: "Tag 1 — Ansatz starten", text: `${amt} g ${flourName} mit ${amt} g lauwarmem Wasser (ca. 30 °C) in einem sauberen Glas verrühren. Locker abdecken und warm (24–28 °C) stellen.`, note: "Noch wenig sichtbar — das ist normal." },
+      { d: 2, title: "Tag 2 — Erste Fütterung", text: `${amt} g ${flourName} und ${amt} g lauwarmes Wasser direkt zugeben, gut umrühren und warm stellen.`, note: "Erste kleine Bläschen und leicht säuerlicher Geruch möglich." },
+      { d: 3, title: "Tag 3 — Füttern (ggf. Flaute)", text: `${amt} g vom Ansatz in ein sauberes Glas nehmen, mit ${amt} g Mehl und ${amt} g Wasser verrühren. Rest verwerfen.`, note: "Achtung: Eine Flaute an Tag 3–4 (weniger Aktivität) ist völlig normal!" },
+      { d: 4, title: "Tag 4 — Weiter füttern", text: `Wieder ${amt} g Ansatz + ${amt} g Mehl + ${amt} g Wasser verrühren und bei 24–28 °C ruhen lassen.`, note: "Geruch wird angenehmer, fruchtig-säuerlich." },
+      { d: 5, title: "Tag 5 — Triebkraft aufbauen", text: `${amt} g Ansatz + ${amt} g Mehl + ${amt} g Wasser mischen. Beobachte, ob er sich nach 4–8 Std. deutlich vergrößert.`, note: "Harmlose graue Flüssigkeit oben („Hooch“) einfach umrühren oder abgießen." },
+      { d: 6, title: "Tag 6 — Stabilisieren", text: `Wie Tag 5 füttern. Die Kultur sollte nun zuverlässig Blasen werfen und sich fast verdoppeln.`, note: "Nur bei weiß/grün/schwarz pelzigem Schimmel komplett verwerfen!" },
+      { d: 7, title: "Tag 7 — Backbereit!", text: `Letzte Anzucht-Fütterung: ${amt} g Ansatz + ${amt} g Mehl + ${amt} g Wasser. Nach dem Aufgehen im Kühlschrank als Anstellgut lagern.`, note: "Du kannst jetzt dein erstes Sauerteigbrot backen!" }
+    ];
+
+    let doneCount = 0;
+    const wrap = $("sd-guide-days");
+    wrap.innerHTML = "";
+    days.forEach(item => {
+      const checked = !!progress["d" + item.d];
+      if (checked) doneCount++;
+      const card = document.createElement("div");
+      card.className = "day-card" + (checked ? " done" : "");
+      card.innerHTML = `
+        <label class="day-head">
+          <span><strong>${escHtml(item.title)}</strong></span>
+          <input type="checkbox" ${checked ? "checked" : ""} data-day="${item.d}" style="width:18px;height:18px;accent-color:var(--sage);">
+        </label>
+        <div class="day-body">
+          <div>${escHtml(item.text)}</div>
+          <div class="muted mt-2">${escHtml(item.note)}</div>
+        </div>
+      `;
+      card.querySelector("input").onchange = e => {
+        progress["d" + item.d] = e.target.checked;
+        saveLS(LS_SD_GUIDE, progress);
+        renderSdGuide();
+      };
+      wrap.appendChild(card);
+    });
+
+    $("sd-progress-badge").textContent = `${doneCount} / 7 Tage`;
+    $("sd-progress-fill").style.width = `${Math.round(doneCount / 7 * 100)}%`;
+  }
+
+  // ===================== TAB 3: MINI-TOOLS =====================
+  function updateWaterTemp() {
+    const tt = Number($("wt-target").value) || 24;
+    const f = Number($("wt-flour").value) || 20;
+    const r = Number($("wt-room").value) || 21;
+    const fr = Number($("wt-friction").value) || 0;
+    const hasPref = $("wt-has-pref").checked;
+    const pf = Number($("wt-pref").value) || 22;
+
+    const w = hasPref ? (4 * tt - f - r - pf - fr) : (3 * tt - f - r - fr);
+    let hint = "Angenehm kühles Leitungswasser.";
+    let cls = "alert-sage";
+    if (w < 12) { hint = "Sehr kalt — Wasser mit Eiswürfeln/Kühlschrank kühlen."; cls = "alert-info"; }
+    else if (w > 42) { hint = "Achtung > 42 °C! Zu heiß für Hefe — besser abkühlen lassen oder kühlere Zutaten nutzen."; cls = "alert-danger"; }
+    else if (w >= 26) { hint = "Handwarmes Wasser verwenden."; cls = "alert-warn"; }
+
+    $("wt-out").innerHTML = `<div class="result-big">${fmt(w, 1)} °C</div><div class="alert ${cls} mt-2" style="margin-bottom:0;">${hint}</div>`;
+  }
+
+  function updateYeastTool() {
+    const fresh = Number($("yc-fresh").value) || 0;
+    const flour = Number($("yc-flour").value) || 0;
+    const dry = fresh / 3;
+    const liq = fresh * 0.9;
+    const sd = flour > 0 ? Math.round(flour * 0.2) : Math.round(fresh * 10);
+    const pct = flour > 0 ? ` (${fmt(fresh / flour * 100, 2)} % der Mehlmenge)` : "";
+
+    $("yc-out").innerHTML = `
+      <div><strong>${fmt(fresh, 1)} g Frische Hefe</strong>${pct}</div>
+      <div class="muted mt-2">≈ <strong>${fmt(dry, 1)} g</strong> Trockenhefe · ≈ <strong>${fmt(liq, 1)} g</strong> Flüssighefe · Orientierung Sauerteig: ca. <strong>${sd} g</strong> Anstellgut</div>
+    `;
+
+    const bh = Number($("tt-base-h").value) || 2;
+    const bc = Number($("tt-base-c").value) || 22;
+    const nc = Number($("tt-new-c").value) || 19;
+    const newH = bh * Math.pow(2, (bc - nc) / 7.5);
+    $("tt-out").innerHTML = `Neue geschätzte Gärzeit bei <strong>${nc} °C</strong>: <strong style="color:var(--accent); font-size:1.1rem;">ca. ${fmt(newH, 1)} Std.</strong><div class="muted">Faustregel: ca. 7–8 °C Temperaturdifferenz halbiert bzw. verdoppelt die Gärzeit.</div>`;
+  }
+
+  // Baker % Calculator
+  let bpRows = [
+    { name: "Weizenmehl 550", type: "flour", g: 500, hyd: 100 },
+    { name: "Wasser", type: "water", g: 325, hyd: 100 },
+    { name: "Anstellgut", type: "starter", g: 100, hyd: 100 },
+    { name: "Salz", type: "salt", g: 10, hyd: 100 }
+  ];
+
+  function renderBpTable() {
+    const tbody = $("bp-tbody");
+    tbody.innerHTML = "";
+    let totalFlour = 0, totalWater = 0, totalAll = 0;
+
+    bpRows.forEach(row => {
+      totalAll += Number(row.g) || 0;
+      if (row.type === "flour") totalFlour += Number(row.g) || 0;
+      else if (row.type === "water") totalWater += Number(row.g) || 0;
+      else if (row.type === "starter") {
+        const h = (Number(row.hyd) || 100) / 100;
+        const sf = (Number(row.g) || 0) / (1 + h);
+        totalFlour += sf;
+        totalWater += sf * h;
+      }
+    });
+
+    bpRows.forEach((row, idx) => {
+      const tr = document.createElement("tr");
+      const pct = totalFlour > 0 ? (Number(row.g) || 0) / totalFlour * 100 : 0;
+      tr.innerHTML = `
+        <td><input type="text" value="${escHtml(row.name)}" style="min-width:110px;"></td>
+        <td>
+          <select style="min-width:95px;">
+            <option value="flour" ${row.type === "flour" ? "selected" : ""}>Mehl</option>
+            <option value="water" ${row.type === "water" ? "selected" : ""}>Wasser</option>
+            <option value="starter" ${row.type === "starter" ? "selected" : ""}>Anstellgut</option>
+            <option value="salt" ${row.type === "salt" ? "selected" : ""}>Salz</option>
+            <option value="other" ${row.type === "other" ? "selected" : ""}>Sonstiges</option>
+          </select>
+        </td>
+        <td><input type="number" value="${row.g}" min="0" step="1" style="width:72px;"></td>
+        <td style="white-space:nowrap; font-weight:600;">${fmt(pct, 1)} %</td>
+        <td><button type="button" class="btn btn-sm btn-danger">×</button></td>
+      `;
+      const inputs = tr.querySelectorAll("input, select");
+      inputs[0].oninput = e => { bpRows[idx].name = e.target.value; };
+      inputs[1].onchange = e => { bpRows[idx].type = e.target.value; renderBpTable(); };
+      inputs[2].oninput = e => { bpRows[idx].g = Number(e.target.value) || 0; renderBpTable(); };
+      tr.querySelector("button").onclick = () => { bpRows.splice(idx, 1); renderBpTable(); };
+      tbody.appendChild(tr);
+    });
+
+    const effHyd = totalFlour > 0 ? totalWater / totalFlour * 100 : 0;
+    $("bp-calc-summary").innerHTML = `Gesamtgewicht: <strong>${Math.round(totalAll)} g</strong> · Gesamtmehl: <strong>${Math.round(totalFlour)} g</strong> · Effektive Hydration: <strong style="color:var(--accent);">${fmt(effHyd, 1)} %</strong>`;
+  }
+
+  function renderFormTool() {
+    const type = $("fm-type").value;
+    const wrap = $("fm-inputs");
+    if (type === "round") {
+      wrap.innerHTML = `<div class="field"><label class="field-label" for="fm-d">Durchmesser (cm)</label><input type="number" id="fm-d" value="26" min="10" max="50"></div>`;
+    } else if (type === "oval") {
+      wrap.innerHTML = `
+        <div class="field"><label class="field-label" for="fm-l">Länge (cm)</label><input type="number" id="fm-l" value="28"></div>
+        <div class="field"><label class="field-label" for="fm-w">Breite (cm)</label><input type="number" id="fm-w" value="18"></div>`;
+    } else if (type === "tin") {
+      wrap.innerHTML = `
+        <div class="field"><label class="field-label" for="fm-l">Länge (cm)</label><input type="number" id="fm-l" value="25"></div>
+        <div class="field"><label class="field-label" for="fm-w">Breite (cm)</label><input type="number" id="fm-w" value="11"></div>
+        <div class="field"><label class="field-label" for="fm-h">Höhe (cm)</label><input type="number" id="fm-h" value="8"></div>`;
+    } else {
+      wrap.innerHTML = `
+        <div class="field"><label class="field-label" for="fm-l">Länge (cm)</label><input type="number" id="fm-l" value="40"></div>
+        <div class="field"><label class="field-label" for="fm-w">Breite (cm)</label><input type="number" id="fm-w" value="30"></div>`;
+    }
+    wrap.querySelectorAll("input").forEach(i => { i.oninput = calcFormTool; });
+    calcFormTool();
+  }
+
+  function calcFormTool() {
+    const type = $("fm-type").value;
+    let volL = 0, doughG = 0;
+    if (type === "round") {
+      const d = Number($("fm-d").value) || 26;
+      volL = (Math.PI * Math.pow(d / 2, 2) * 12) / 1000;
+      doughG = Math.round(volL * 185);
+    } else if (type === "oval") {
+      const l = Number($("fm-l").value) || 28, w = Number($("fm-w").value) || 18;
+      volL = (Math.PI * (l / 2) * (w / 2) * 10) / 1000;
+      doughG = Math.round(volL * 230);
+    } else if (type === "tin") {
+      const l = Number($("fm-l").value) || 25, w = Number($("fm-w").value) || 11, h = Number($("fm-h").value) || 8;
+      volL = (l * w * h) / 1000;
+      doughG = Math.round(volL * 450);
+    } else {
+      const l = Number($("fm-l").value) || 40, w = Number($("fm-w").value) || 30;
+      volL = (l * w * 3) / 1000;
+      doughG = Math.round(l * w * 0.75);
+    }
+    const flourG = Math.round(doughG / 1.67);
+    $("fm-out").innerHTML = `
+      <div>Geschätztes Volumen: <strong>${fmt(volL, 1)} L</strong></div>
+      <div class="mt-2">Empfohlene Teigmenge: <strong style="color:var(--accent); font-size:1.15rem;">ca. ${doughG} g</strong> (entspricht ca. ${flourG} g Mehl)</div>
+    `;
+  }
+
+  // ===================== TAB 4: FAVORITEN & BACKUP =====================
+  function renderFavorites() {
+    const favs = loadLS(LS_FAVS, []);
+    const defId = loadLS(LS_DEFAULT_FAV, null);
+    const wrap = $("fav-list");
+
+    if (!favs.length) {
+      wrap.innerHTML = `<div class="muted" style="grid-column:1/-1;">Noch keine Favoriten gespeichert. Nutze im Rezeptgenerator <strong>„Als Favorit speichern“</strong> oder lade unten ein Schnellstart-Beispiel.</div>`;
+    } else {
+      wrap.innerHTML = "";
+      favs.forEach(f => {
+        const isDef = f.id === defId;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.marginBottom = "0";
+        card.innerHTML = `
+          <div class="flex-between">
+            <strong>${escHtml(f.name)}</strong>
+            ${isDef ? `<span class="badge badge-sage">Standard</span>` : ""}
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-accent">${escHtml(BAKERY_MODULES[f.state.module]?.name || f.state.module)}</span>
+            <span class="badge">${f.state.hydration} % Hyd.</span>
+            <span class="badge">${escHtml(f.state.leaven === "fresh" ? "Frischhefe" : f.state.leaven === "dry" ? "Trockenhefe" : "Sauerteig")}</span>
+          </div>
+          <div class="action-grid" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" data-act="load">Laden</button>
+            <button type="button" class="btn btn-sm" data-act="star">${isDef ? "Standard entfernen" : "Als Standard"}</button>
+            <button type="button" class="btn btn-sm" data-act="rename">Umbenennen</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="del">Löschen</button>
+          </div>
+        `;
+        card.querySelector('[data-act="load"]').onclick = () => {
+          activeMixId = null;
+          previousFlours = null;
+          state = Object.assign(createNeutralState(), f.state, { targetDt: defaultTargetDateTime() });
+          syncControlsToState();
+          updateAll();
+          switchTab("generator");
+          showToast(`Favorit „${f.name}“ geladen.`);
+        };
+        card.querySelector('[data-act="star"]').onclick = () => {
+          saveLS(LS_DEFAULT_FAV, isDef ? null : f.id);
+          renderFavorites();
+          showToast(isDef ? "Standard-Favorit entfernt." : `„${f.name}“ startet jetzt als Standard.`);
+        };
+        card.querySelector('[data-act="rename"]').onclick = () => {
+          openModal({
+            title: "Favorit umbenennen",
+            inputValue: f.name,
+            onConfirm: val => {
+              if (!val) return;
+              f.name = val;
+              saveLS(LS_FAVS, favs);
+              renderFavorites();
+            }
+          });
+        };
+        card.querySelector('[data-act="del"]').onclick = () => {
+          openModal({
+            title: "Favorit löschen?",
+            msg: `Möchtest du „${f.name}“ wirklich löschen?`,
+            confirmText: "Löschen",
+            onConfirm: () => {
+              const next = favs.filter(x => x.id !== f.id);
+              saveLS(LS_FAVS, next);
+              if (defId === f.id) saveLS(LS_DEFAULT_FAV, null);
+              renderFavorites();
+              showToast("Favorit gelöscht.");
+            }
+          });
+        };
+        wrap.appendChild(card);
+      });
+    }
+
+    const exWrap = $("example-list");
+    exWrap.innerHTML = "";
+    EXAMPLES.forEach(ex => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginBottom = "0";
+      card.innerHTML = `
+        <strong>${escHtml(ex.name)}</strong>
+        <p class="muted" style="margin:4px 0 10px;">${escHtml(ex.desc)}</p>
+        <button type="button" class="btn btn-sm">Beispiel laden</button>
+      `;
+      card.querySelector("button").onclick = () => {
+        activeMixId = null;
+        previousFlours = null;
+        state = Object.assign(createNeutralState(), ex.state, { targetDt: defaultTargetDateTime() });
+        syncControlsToState();
+        updateAll();
+        switchTab("generator");
+        showToast(`Beispiel „${ex.name}“ geladen (nicht gespeichert).`);
+      };
+      exWrap.appendChild(card);
+    });
+  }
+
+  // ===================== TAB 5: BACKTAGEBUCH =====================
+  let editingLogId = null;
+  let currentStars = 4;
+  let selectedTags = new Set();
+
+  function renderLogFormControls() {
+    const sWrap = $("log-stars");
+    sWrap.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "star-btn" + (i <= currentStars ? " filled" : "");
+      b.textContent = "★";
+      b.onclick = () => { currentStars = i; renderLogFormControls(); };
+      sWrap.appendChild(b);
+    }
+
+    const tWrap = $("log-quick-tags");
+    tWrap.innerHTML = "";
+    QUICK_TAGS.forEach(tag => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip chip-sm" + (selectedTags.has(tag) ? " active" : "");
+      b.textContent = tag;
+      b.onclick = () => {
+        if (selectedTags.has(tag)) selectedTags.delete(tag);
+        else selectedTags.add(tag);
+        renderLogFormControls();
+      };
+      tWrap.appendChild(b);
+    });
+  }
+
+  function resetLogForm() {
+    editingLogId = null;
+    $("log-form-title").textContent = "Neuer Backversuch";
+    $("btn-log-cancel").classList.add("hidden");
+    $("log-title").value = "";
+    $("log-date").value = new Date().toISOString().slice(0, 10);
+    $("log-type").value = "Brot";
+    $("log-leaven").value = "";
+    $("log-flours").value = "";
+    $("log-hyd").value = "";
+    $("log-weight").value = "";
+    $("log-setup").value = "";
+    $("log-notes").value = "";
+    currentStars = 4;
+    selectedTags = new Set();
+    renderLogFormControls();
+  }
+
+  function renderLogs() {
+    const logs = loadLS(LS_LOGS, []);
+    const q = $("log-search").value.trim().toLowerCase();
+    const ft = $("log-filter-type").value;
+    const fs = Number($("log-filter-stars").value) || 0;
+
+    const filtered = logs.filter(l => {
+      if (ft && l.type !== ft) return false;
+      if (fs && l.stars < fs) return false;
+      if (q) {
+        const hay = `${l.title} ${l.notes} ${l.flours} ${l.leaven} ${(l.tags || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    const wrap = $("log-list");
+    if (!filtered.length) {
+      wrap.innerHTML = `<div class="muted" style="grid-column:1/-1;">Keine passenden Einträge gefunden.</div>`;
+      return;
+    }
+    wrap.innerHTML = "";
+    filtered.forEach(l => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginBottom = "0";
+      card.innerHTML = `
+        <div class="flex-between">
+          <strong>${escHtml(l.title)}</strong>
+          <span style="color:#D97706;">${"★".repeat(l.stars)}${"☆".repeat(5 - l.stars)}</span>
+        </div>
+        <div class="muted">${escHtml(l.date)} · ${escHtml(l.type)} ${l.weight ? "· " + l.weight + " g" : ""} ${l.hyd ? "· " + l.hyd + " %" : ""}</div>
+        <div class="badge-row">${(l.tags || []).map(t => `<span class="badge badge-sage">${escHtml(t)}</span>`).join("")}</div>
+        ${l.notes ? `<p style="font-size:0.86rem; margin:6px 0 10px;">${escHtml(l.notes)}</p>` : ""}
+        <div class="action-grid" style="margin-top:6px;">
+          <button type="button" class="btn btn-sm" data-act="edit">Bearbeiten</button>
+          <button type="button" class="btn btn-sm" data-act="copy">Notiz kopieren</button>
+          <button type="button" class="btn btn-danger btn-sm" data-act="del">Löschen</button>
+        </div>
+      `;
+      card.querySelector('[data-act="edit"]').onclick = () => {
+        editingLogId = l.id;
+        $("log-form-title").textContent = "Backversuch bearbeiten";
+        $("btn-log-cancel").classList.remove("hidden");
+        $("log-title").value = l.title;
+        $("log-date").value = l.date;
+        $("log-type").value = l.type;
+        $("log-leaven").value = l.leaven || "";
+        $("log-flours").value = l.flours || "";
+        $("log-hyd").value = l.hyd || "";
+        $("log-weight").value = l.weight || "";
+        $("log-setup").value = l.setup || "";
+        $("log-notes").value = l.notes || "";
+        currentStars = l.stars || 4;
+        selectedTags = new Set(l.tags || []);
+        renderLogFormControls();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      card.querySelector('[data-act="copy"]').onclick = () => {
+        copyText(`${l.title} (${l.date})\nBewertung: ${l.stars}/5\n${l.flours ? "Mehl: " + l.flours + "\n" : ""}${l.notes || ""}`, "Notiz kopiert.");
+      };
+      card.querySelector('[data-act="del"]').onclick = () => {
+        openModal({
+          title: "Eintrag löschen?",
+          msg: `„${l.title}“ aus dem Backtagebuch entfernen?`,
+          confirmText: "Löschen",
+          onConfirm: () => {
+            saveLS(LS_LOGS, logs.filter(x => x.id !== l.id));
+            renderLogs();
+            showToast("Eintrag gelöscht.");
+          }
+        });
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  // ===================== NAVIGATION =====================
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const active = b.dataset.tab === tabId;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+  }
+
+  // ===================== EVENT BINDING =====================
+  function bindEvents() {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+
+    // Qty inputs
+    $("inp-brot-weight").oninput = e => { state.brotWeight = Number(e.target.value) || 900; updateAll(); };
+    $("inp-count").oninput = e => { state.count = Number(e.target.value) || 1; updateAll(); };
+    $("inp-piece-weight").oninput = e => { state.pieceWeight = Number(e.target.value) || 85; updateAll(); };
+    $("inp-foc-w").oninput = e => { state.focW = Number(e.target.value) || 30; updateAll(); };
+    $("inp-foc-l").oninput = e => { state.focL = Number(e.target.value) || 40; updateAll(); };
+    $("inp-foc-weight").oninput = e => { state.focWeight = Number(e.target.value) || 900; updateAll(); };
+
+    document.querySelectorAll("[data-foc-preset]").forEach(b => {
+      b.onclick = () => {
+        const p = b.dataset.focPreset;
+        state.focMode = p;
+        if (p === "30x40") { state.focW = 30; state.focL = 40; }
+        if (p === "20x30") { state.focW = 20; state.focL = 30; }
+        syncControlsToState();
+        updateAll();
+      };
+    });
+
+    // Leaven & Preferment
+    document.querySelectorAll("#leaven-chips .chip").forEach(c => {
+      c.onclick = () => { state.leaven = c.dataset.leaven; syncControlsToState(); updateAll(); };
+    });
+    $("inp-sd-pct").oninput = e => { state.sdPct = Number(e.target.value) || 20; updateAll(); };
+    $("inp-sd-hyd").oninput = e => { state.sdHyd = Number(e.target.value) || 100; updateAll(); };
+    $("inp-sd-ratio").onchange = e => { state.sdRatio = e.target.value; updateAll(); };
+    $("inp-combo-yeast").oninput = e => { state.comboYeastPct = Number(e.target.value) || 0.2; updateAll(); };
+
+    document.querySelectorAll("#preferment-chips .chip").forEach(c => {
+      c.onclick = () => { state.preferment = c.dataset.pref; syncControlsToState(); updateAll(); };
+    });
+    $("inp-pref-pct").oninput = e => { state.prefPct = Number(e.target.value) || 25; updateAll(); };
+    $("inp-pref-hyd").oninput = e => { state.prefHyd = Number(e.target.value) || 50; updateAll(); };
+
+    // Flours
+    $("btn-add-flour").onclick = () => {
+      if (state.flours.length < 5) { state.flours.push({ id: "druch", pct: 0 }); clearActiveMix(); renderFlourRows(); updateAll(); }
+    };
+    $("btn-balance-flour").onclick = () => {
+      const sum = state.flours.reduce((a, f) => a + (Number(f.pct) || 0), 0) || 1;
+      let acc = 0;
+      state.flours.forEach((f, i) => {
+        if (i === state.flours.length - 1) f.pct = 100 - acc;
+        else { f.pct = Math.round((Number(f.pct) || 0) / sum * 100); acc += f.pct; }
+      });
+      clearActiveMix();
+      renderFlourRows();
+      updateAll();
+    };
+
+    // Level & Hydration
+    document.querySelectorAll("#level-chips .chip").forEach(c => {
+      c.onclick = () => {
+        state.level = c.dataset.level;
+        state.hydration = BAKERY_MODULES[state.module].defaultHyd[state.level];
+        syncControlsToState();
+        updateAll();
+      };
+    });
+    $("inp-hydration").oninput = e => {
+      state.hydration = Number(e.target.value);
+      $("hyd-readout").textContent = state.hydration + " %";
+      $("hydration-badge").textContent = state.hydration + " %";
+      updateAll();
+    };
+
+    // Extras
+    $("inp-salt").oninput = e => { state.saltPct = Number(e.target.value); $("salt-readout").textContent = fmt(state.saltPct, 1) + " %"; updateAll(); };
+    $("chk-koch").onchange = e => { state.kochEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("inp-koch-type").onchange = e => { state.kochType = e.target.value; updateAll(); };
+    $("inp-koch-pct").oninput = e => { state.kochPct = Number(e.target.value) || 10; updateAll(); };
+    $("inp-koch-ratio").onchange = e => { state.kochRatio = Number(e.target.value) || 1.5; updateAll(); };
+
+    $("chk-fat").onchange = e => { state.fatEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("inp-fat-type").onchange = e => { state.fatType = e.target.value; updateAll(); };
+    $("inp-fat-pct").oninput = e => { state.fatPct = Number(e.target.value) || 3; updateAll(); };
+
+    $("chk-sweet").onchange = e => { state.sweetEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("inp-sweet-type").onchange = e => { state.sweetType = e.target.value; updateAll(); };
+    $("inp-sweet-pct").oninput = e => { state.sweetPct = Number(e.target.value) || 1; updateAll(); };
+
+    $("chk-milk").onchange = e => { state.milkEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("chk-spice").onchange = e => { state.spiceEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("inp-spice-tsp").oninput = e => { state.spiceTspPerKg = Number(e.target.value) || 0; updateAll(); };
+    $("inp-spice-label").oninput = e => { state.spiceLabel = e.target.value; updateAll(); };
+    $("chk-vinegar").onchange = e => { state.vinegarEnabled = e.target.checked; syncControlsToState(); updateAll(); };
+    $("inp-vinegar-tsp").oninput = e => { state.vinegarTspPerKg = Number(e.target.value) || 0; updateAll(); };
+    document.querySelectorAll("#milk-chips .chip").forEach(c => {
+      c.onclick = () => { state.milkShare = Number(c.dataset.milk); syncControlsToState(); updateAll(); };
+    });
+
+    // Equipment
+    $("inp-knead").onchange = e => { state.knead = e.target.value; updateAll(); };
+    $("inp-vessel").onchange = e => { state.vessel = e.target.value; updateAll(); };
+    $("inp-bake").onchange = e => { state.bake = e.target.value; syncControlsToState(); updateAll(); };
+    $("inp-oven").onchange = e => { state.oven = e.target.value; syncControlsToState(); updateAll(); };
+    $("inp-dutch-cm").oninput = e => { state.dutchCm = Number(e.target.value) || 26; updateAll(); };
+    $("inp-dutch-h").oninput = e => { state.dutchHeightCm = Number(e.target.value) || 12; updateAll(); };
+    $("inp-dutch-max").oninput = e => { state.dutchMax = Number(e.target.value) || 250; updateAll(); };
+    $("inp-oven-max").oninput = e => { state.ovenMax = Number(e.target.value) || 250; updateAll(); };
+    $("chk-pinsa-parbake").onchange = e => { state.pinsaParbake = e.target.checked; updateAll(); };
+
+    // Time
+    document.querySelectorAll("#temp-chips .chip").forEach(c => {
+      c.onclick = () => { state.kitchenTemp = c.dataset.temp; syncControlsToState(); updateAll(); };
+    });
+    document.querySelectorAll("#schedule-chips .chip").forEach(c => {
+      c.onclick = () => { state.schedule = c.dataset.sched; syncControlsToState(); updateAll(); };
+    });
+    $("inp-cold-h").oninput = e => { state.coldHours = Number(e.target.value); $("cold-readout").textContent = state.coldHours + " h"; updateAll(); };
+    $("inp-target-dt").oninput = e => { state.targetDt = e.target.value; updateAll(); };
+
+    // View toggle
+    document.querySelectorAll("[data-rview]").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("[data-rview]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        const v = b.dataset.rview;
+        $("view-structured").classList.toggle("hidden", v !== "structured");
+        $("view-rk").classList.toggle("hidden", v !== "rk");
+      };
+    });
+
+    // Actions
+    $("btn-copy-rk").onclick = () => copyText($("out-rk-text").value, "Für Recipe Keeper kopiert!");
+    $("btn-copy-shop").onclick = () => copyText(buildShoppingList(lastRecipe), "Einkaufsliste (Bring!) kopiert!");
+    $("btn-export-ics").onclick = exportICS;
+    $("btn-copy-prompt").onclick = () => copyText(buildImagePrompt(lastRecipe), "Bild-Prompt kopiert!");
+    $("btn-print").onclick = () => window.print();
+    $("btn-save-fav").onclick = () => {
+      openModal({
+        title: "Als Favorit speichern",
+        msg: "Gib diesem Rezept-Setup einen Namen:",
+        inputValue: lastRecipe ? lastRecipe.title : "Mein Favorit",
+        confirmText: "Speichern",
+        onConfirm: val => {
+          if (!val) return;
+          const favs = loadLS(LS_FAVS, []);
+          favs.push({ id: "fav_" + Date.now(), name: val, state: JSON.parse(JSON.stringify(state)) });
+          saveLS(LS_FAVS, favs);
+          renderFavorites();
+          showToast(`„${val}“ als Favorit gespeichert.`);
+        }
+      });
+    };
+    $("btn-to-log").onclick = () => {
+      if (!lastRecipe) return;
+      resetLogForm();
+      $("log-title").value = lastRecipe.title;
+      $("log-type").value = lastRecipe.category;
+      $("log-leaven").value = state.leaven === "fresh" ? "Frische Hefe" : state.leaven === "dry" ? "Trockenhefe" : "Sauerteig";
+      $("log-flours").value = lastRecipe.flourBreakdown.map(f => `${Math.round(f.pct)}% ${f.name}`).join(", ");
+      $("log-hyd").value = lastRecipe.hydration;
+      $("log-weight").value = lastRecipe.targetWeight;
+      $("log-setup").value = state.bake === "dutch" ? `${state.dutchCm} cm Topf, ${lastRecipe.bakeTemp} °C` : `${state.bake}, ${lastRecipe.bakeTemp} °C`;
+      switchTab("tagebuch");
+      showToast("Rezeptdaten ins Backtagebuch übernommen.");
+    };
+
+    // Sauerteig Lab
+    ["sd-need", "sd-keep", "sd-ratio", "sd-hyd", "sd-temp", "sd-buffer"].forEach(id => {
+      $(id).addEventListener("input", updateSdCalc);
+      $(id).addEventListener("change", updateSdCalc);
+    });
+    $("sd-guide-type").onchange = renderSdGuide;
+    $("sd-guide-amt").oninput = renderSdGuide;
+    $("btn-reset-sd-guide").onclick = () => {
+      saveLS(LS_SD_GUIDE, {});
+      renderSdGuide();
+      showToast("7-Tage-Fortschritt zurückgesetzt.");
+    };
+    $("btn-copy-sd-guide").onclick = () => {
+      const amt = Math.max(20, Number($("sd-guide-amt").value) || 30);
+      const t = $("sd-guide-type").value === "rye" ? "Roggenmehl" : "Weizenmehl";
+      const txt = `Titel: 7-Tage-Sauerteig-Anzucht (${t})\nKategorie: Sauerteig\n\nZubereitung:\n1. Tag 1: ${amt} g ${t} + ${amt} g warmes Wasser verrühren, warm (24–28 °C) stellen.\n2. Tag 2: ${amt} g ${t} + ${amt} g Wasser zugeben.\n3. Tag 3–6: Täglich ${amt} g Ansatz + ${amt} g ${t} + ${amt} g Wasser frisch mischen.\n4. Tag 7: Nach dem Aufgehen als Anstellgut im Kühlschrank lagern.`;
+      copyText(txt, "7-Tage-Anleitung kopiert!");
+    };
+
+    // Mini Tools
+    document.querySelectorAll("[data-tt]").forEach(b => {
+      b.onclick = () => { $("wt-target").value = b.dataset.tt; updateWaterTemp(); };
+    });
+    $("wt-method").onchange = e => { $("wt-friction").value = e.target.value; updateWaterTemp(); };
+    ["wt-target", "wt-flour", "wt-room", "wt-friction", "wt-pref"].forEach(id => $(id).oninput = updateWaterTemp);
+    $("wt-has-pref").onchange = e => { $("wt-pref-wrap").classList.toggle("hidden", !e.target.checked); updateWaterTemp(); };
+
+    ["yc-fresh", "yc-flour", "tt-base-h", "tt-base-c", "tt-new-c"].forEach(id => $(id).oninput = updateYeastTool);
+
+    $("btn-bp-add").onclick = () => { bpRows.push({ name: "Zutat", type: "other", g: 50, hyd: 100 }); renderBpTable(); };
+    $("bp-target-w").oninput = e => {
+      const target = Number(e.target.value);
+      const cur = bpRows.reduce((a, r) => a + (Number(r.g) || 0), 0);
+      if (target > 0 && cur > 0) {
+        const f = target / cur;
+        bpRows.forEach(r => { r.g = Math.round(r.g * f); });
+        renderBpTable();
+      }
+    };
+    document.querySelectorAll("[data-bp-mult]").forEach(b => {
+      b.onclick = () => {
+        const m = Number(b.dataset.bpMult);
+        bpRows.forEach(r => { r.g = Math.round(r.g * m); });
+        renderBpTable();
+      };
+    });
+
+    $("fm-type").onchange = renderFormTool;
+
+    // Backup Export/Import
+    $("btn-export-json").onclick = () => {
+      const data = {
+        app: "Teigwerk",
+        exportedAt: new Date().toISOString(),
+        favorites: loadLS(LS_FAVS, []),
+        defaultFav: loadLS(LS_DEFAULT_FAV, null),
+        customMixes: loadCustomMixes(),
+        logs: loadLS(LS_LOGS, []),
+        sdGuide: loadLS(LS_SD_GUIDE, {})
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `teigwerk-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup (.json) exportiert.");
+    };
+
+    $("inp-import-json").onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || data.app !== "Teigwerk") throw new Error("Ungültige Backup-Datei");
+          if (Array.isArray(data.favorites)) saveLS(LS_FAVS, data.favorites);
+          if (data.defaultFav !== undefined) saveLS(LS_DEFAULT_FAV, data.defaultFav);
+          if (Array.isArray(data.customMixes)) {
+            saveLS(LS_CUSTOM_MIXES, data.customMixes);
+            activeMixId = null;
+            previousFlours = null;
+          }
+          if (Array.isArray(data.logs)) saveLS(LS_LOGS, data.logs);
+          if (data.sdGuide && typeof data.sdGuide === "object") saveLS(LS_SD_GUIDE, data.sdGuide);
+          renderFavorites();
+          renderMixPresets();
+          renderLogs();
+          renderSdGuide();
+          showToast("Backup erfolgreich importiert!");
+        } catch (err) {
+          showToast("Import fehlgeschlagen: Ungültige JSON-Datei.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    // Backtagebuch
+    $("btn-log-cancel").onclick = resetLogForm;
+    $("btn-log-save").onclick = () => {
+      const title = $("log-title").value.trim();
+      if (!title) { showToast("Bitte einen Titel eingeben."); return; }
+      const logs = loadLS(LS_LOGS, []);
+      const entry = {
+        id: editingLogId || "log_" + Date.now(),
+        title,
+        date: $("log-date").value || new Date().toISOString().slice(0, 10),
+        type: $("log-type").value,
+        leaven: $("log-leaven").value.trim(),
+        flours: $("log-flours").value.trim(),
+        hyd: $("log-hyd").value,
+        weight: $("log-weight").value,
+        setup: $("log-setup").value.trim(),
+        stars: currentStars,
+        tags: Array.from(selectedTags),
+        notes: $("log-notes").value.trim()
+      };
+      const idx = logs.findIndex(x => x.id === entry.id);
+      if (idx >= 0) logs[idx] = entry;
+      else logs.push(entry);
+      saveLS(LS_LOGS, logs);
+      resetLogForm();
+      renderLogs();
+      showToast("Backversuch gespeichert.");
+    };
+    ["log-search", "log-filter-type", "log-filter-stars"].forEach(id => {
+      $(id).addEventListener("input", renderLogs);
+      $(id).addEventListener("change", renderLogs);
+    });
+  }
+
+  // ===================== INIT =====================
+  function init() {
+    // Load default favorite only if user explicitly marked one
+    const defId = loadLS(LS_DEFAULT_FAV, null);
+    if (defId) {
+      const favs = loadLS(LS_FAVS, []);
+      const found = favs.find(f => f.id === defId);
+      if (found && found.state) {
+        state = Object.assign(createNeutralState(), found.state, { targetDt: defaultTargetDateTime() });
+      }
+    }
+
+    renderQuickTimeButtons();
+    syncControlsToState();
+    bindEvents();
+    updateAll();
+    updateSdCalc();
+    renderSdGuide();
+    updateWaterTemp();
+    updateYeastTool();
+    renderBpTable();
+    renderFormTool();
+    renderFavorites();
+    resetLogForm();
+    renderLogs();
+  }
+
+  window.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
